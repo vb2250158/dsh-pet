@@ -1,3 +1,9 @@
+# 0.4.9-fork.6
+
+验证 Core 0.2.3-alpha.3 的 Cordis 和 Web React 19 依赖，保留旧版声明与原运行产物。
+
+Verify the Cordis and Web React 19 peers of Core 0.2.3-alpha.3. Retain the existing supported releases and runtime artifacts.
+
 # 0.4.9-fork.5
 
 合入上游气泡金额、托盘菜单与提示、自动化静音、对话输入超限保留和辅助请求用途。保留维护版的浏览器、语音、助手入口和对话持久请求，新请求在模型分发前同时记下用途。
