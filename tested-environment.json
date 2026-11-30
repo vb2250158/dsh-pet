@@ -2,24 +2,24 @@
   "schemaVersion": 1,
   "support": "Current maintained Windows source Web and Pet helper only",
   "core": {
-    "version": "0.2.2-rc.1",
-    "commit": "54931fbd25050ef036e44b1daec931da2bfe7b39"
+    "version": "0.2.3-alpha.2",
+    "commit": "7e2815dbdcf752f4ebb2db5fd61cf67319200025"
   },
   "runtime": {
     "os": "Windows",
     "arch": "x64",
-    "node": "24.15.0",
+    "node": "24.22.3",
     "npm": "11.12.1",
     "pnpm": "11.28.5"
   },
   "candidate": {
-    "pluginVersion": "0.4.9-fork.4",
-    "status": "Source Web candidate; actual browser and native Helper GUI acceptance remains paused",
-    "upstreamCommit": "fb38ce620576f5ed3735a99536d2b1a4a9eb313f",
-    "integration": "Two incremental PowerContext commits after ef174bee. Preserve all prior maintained customizations and reviewed/cherry-picked history; parallel topic/atomic recall, shared evidence budget and source capture without internal pet IDs.",
+    "pluginVersion": "0.4.9-fork.5",
+    "status": "Windows source and package candidate; maintained Web profile and native Helper GUI acceptance pending",
+    "upstreamCommit": "e8ed9e10071dd82d5f690e5ea421f1a2b7b79ffa",
+    "integration": "Fifteen upstream commits, retaining fork request persistence, legacy configuration defaults, and assistant and browser entry points.",
     "coreCandidate": {
-      "version": "0.2.2-rc.1",
-      "commit": "54931fbd25050ef036e44b1daec931da2bfe7b39"
+      "version": "0.2.3-alpha.2",
+      "commit": "7e2815dbdcf752f4ebb2db5fd61cf67319200025"
     }
   },
   "packagingCandidate": {
@@ -33,7 +33,7 @@
       "version": "0.2.2-rc.1",
       "commit": "54931fbd25050ef036e44b1daec931da2bfe7b39"
     },
-    "status": "Accepted formal version; source candidate is not installed"
+    "status": "Historical installation evidence"
   },
   "compatibilityMatrix": false,
   "requestPersistenceValidation": {

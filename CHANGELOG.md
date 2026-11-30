@@ -1,3 +1,9 @@
+# 0.4.9-fork.5
+
+合入上游气泡金额、托盘菜单与提示、自动化静音、对话输入超限保留和辅助请求用途。保留维护版的浏览器、语音、助手入口和对话持久请求，新请求在模型分发前同时记下用途。
+
+Integrates upstream money bubbles, tray controls, automation silence and chat draft retention. Chat and whisper calls declare their purpose. Chat records retain the purpose of the actual request alongside the original text, excluding transport credentials and cancellation state.
+
 # 0.4.9-fork.4
 
 同步上游已审查的历史，补入独立设置页的对话翻译适配。上游指标看板保留源码，自动发布仅在原仓库运行。
