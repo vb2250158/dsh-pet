@@ -101,8 +101,17 @@ test('飞行逐帧更新窗口并捎带速度', () => {
   const context = {
     PetSprite: Sprite,
     S: {
-      throwSubsteps: () => 1,
-      throwStepRegion: (s) => ({ ...s, x: s.x + 10, atRest: false, bounced: false, screen: 0 }),
+      // hit 与 contacts 都必须显式给全：motion.js 用 `res.hit !== null` 判撞边界、`res.contacts.includes('floor')`
+      // 判落地，缺字段时 undefined 会走进分支再炸在 `.speed` / `includes` 上，这个替身就白测了。
+      throwFrameRegion: (s) => ({
+        ...s,
+        x: s.x + 10,
+        atRest: false,
+        bounced: false,
+        hit: null,
+        contacts: [],
+        screen: 0,
+      }),
     },
     performance: { now: () => now },
     requestAnimationFrame: (fn) => ((callback = fn), 1),

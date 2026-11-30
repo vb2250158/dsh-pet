@@ -1,3 +1,9 @@
+# 0.4.9-fork.7
+
+跟进上游宠物撞击动画、抛掷碰撞、Windows 缩放接缝和通知回焦。记忆提供方可接管回复生成，仍通过本轮的请求记录入口保存实际模型输入，并使用同一个取消信号。保留旧 Edge 音色、维护版前台浏览器和 Core 0.2.3-alpha.3 的依赖声明。
+
+Integrates upstream impact animations, throw collisions, Windows mixed-DPI seam handling and notification focus. Memory providers can generate replies using the active chat’s request recorder and cancellation signal. Keeps legacy Edge voice selection, the maintained foreground-browser behavior and Core 0.2.3-alpha.3 peers.
+
 # 0.4.9-fork.6
 
 验证 Core 0.2.3-alpha.3 的 Cordis 和 Web React 19 依赖，保留旧版声明与原运行产物。

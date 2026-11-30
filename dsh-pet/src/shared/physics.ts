@@ -43,12 +43,14 @@ export {
   screenOfBox,
   throwBounds,
   throwBoundsIn,
+  throwFrame,
+  throwFrameRegion,
   throwSpace,
   throwStep,
   throwStepRegion,
   throwSubsteps,
 } from './physics/throw.ts';
-export type { DragSample, GravityVector, ThrowBounds, ThrowSpace, ThrowState } from './physics/throw.ts';
+export type { DragSample, GravityVector, ThrowBounds, ThrowHit, ThrowSpace, ThrowState } from './physics/throw.ts';
 export type { ContactEdge } from './physics/contact.ts';
 export {
   estimateReleaseVelocity,
@@ -61,4 +63,5 @@ export {
 } from './physics/release.ts';
 export { softClampSpeed, springStep } from './physics/spring.ts';
 export { bodyPixelBox, collidePet, overlapPush, rectsOverlap } from './physics/collide.ts';
+export { IMPACT_ANIM_MIN_SPEED, impactAnimReady } from './physics/impact.ts';
 export type { PetCollider, PetCollisionSlot } from './physics/collide.ts';

@@ -107,6 +107,20 @@ Object.assign(PetSprite.prototype, {
     this.throwState = null;
   },
 
+  /**
+   * 撞击动画：开关与池子就绪、速度过门槛、且当前没在播撞击动画时随机播一段。
+   *
+   * 正在播时直接返回：连着撞墙又撞地时后一下不会把前一段从头打断；
+   * 判定与浏览器端同源（S.impactAnimReady）。
+   */
+  playImpactAnim(speed) {
+    if (!this.animations) return;
+    // 睡着时不播：与拖拽/待机动画同一口径，否则睡姿会被换掉，睡眠状态机也不会自己恢复。
+    const enabled = !this.sleeping && !(this.physics && this.physics.impactAnimEnabled === false);
+    if (!S.impactAnimReady(this.animations.impacts, enabled, this.anim, Number(speed) || 0)) return;
+    this.playOnce(S.pick(this.animations.impacts));
+  },
+
   /** 抛掷驱动：重力 + 边缘反弹 + 落地摩擦，落定后写入 customPos */
   startThrow(px, py, vx, vy) {
     this.stopDragFollow();
@@ -126,13 +140,8 @@ Object.assign(PetSprite.prototype, {
       const fallingVy = state.vy; // 本帧积分前的竖直速度（正=下落）：即落地冲击速度
       // 每帧重取：显示器变化时 relayout() 会让缓存失效，res.screen 必须与这一份对应
       const sp = this.throwSpaceOf();
-      // 细分积分：弹弓没有速度上限，一帧可能跨过上百 px；不拆会跳过落地/反弹那几帧，
-      // Q 弹、地面摩擦与 atRest 判定都会漏。普通甩抛算出 1 步，与单步积分逐位相同。
-      const substeps = S.throwSubsteps(state.vx, state.vy, dt);
-      let res = S.throwStepRegion(state, dt / substeps, sp, this.physics, lockScreen);
-      for (let i = 1; i < substeps && !res.atRest; i++) {
-        res = S.throwStepRegion(res, dt / substeps, sp, this.physics, lockScreen);
-      }
+      // 帧级细分积分（与浏览器端同源归约）：保留前序子步的撞击与触边，避免反弹离边后被末子步覆盖。
+      const res = S.throwFrameRegion(state, dt, sp, this.physics, lockScreen);
       state = { x: res.x, y: res.y, vx: res.vx, vy: res.vy };
       this.throwState = state;
       // 宠物间碰撞（仅 petCollision 开启）：飞行中的自己撞到其它宠物 → 动量弹开
@@ -152,23 +161,28 @@ Object.assign(PetSprite.prototype, {
             state.vx = hit.fvx;
             state.vy = hit.fvy;
             this.throwState = state;
+            // 互撞成立：两边都演撞击动画（各自按自己的速度门槛与播放态判断）
+            this.playImpactAnim(hit.impactSpeed);
             if (window.petBridge && window.petBridge.reportCollide) {
-              // 被撞方初速同为 broker 物理像素协议：×scale
-              window.petBridge.reportCollide(pid, toScreen(hit.hvx), toScreen(hit.hvy));
+              // 被撞方初速同为 broker 物理像素协议：×scale；impact 让目标窗也播撞击动画
+              window.petBridge.reportCollide(pid, toScreen(hit.hvx), toScreen(hit.hvy), true);
             }
             break; // 一帧只处理一次碰撞（避免连锁触发抖动）
           }
         }
       }
       this.sendBounds(res.x, res.y);
-      // 落地 Q 弹：只在空中→地面转换帧触发一次，力度随冲击速度；「地面」是当前所在屏的底边。
+      // 撞边界：速度过门槛、开关开、且没在播撞击动画才播（与浏览器端同一个判定函数）
+      if (res.hit !== null) this.playImpactAnim(res.hit.speed);
+      // 落地 Q 弹：本帧触底且未锁定时触发一次；帧末离开当前屏底边容差才解锁，跨屏缝无 floor 不误触。
+      const hitFloor = res.contacts.includes('floor');
       const curBounds = sp.bounds[res.screen] || sp.bounds[0];
-      const grounded = curBounds ? res.y >= curBounds.maxY - 1 : false;
-      if (res.bounced && grounded && !prevGrounded) {
+      const nearFloor = curBounds ? res.y >= curBounds.maxY - 1 : false;
+      if (hitFloor && !prevGrounded) {
         const frontEl = this.front === 0 ? this.videoA : this.videoB;
         this.startSquash(frontEl, S.landingSquash(fallingVy));
       }
-      prevGrounded = grounded;
+      prevGrounded = (hitFloor || prevGrounded) && nearFloor;
       if (res.atRest) {
         this.throwRef = null;
         this.throwState = null;

@@ -1798,3 +1798,31 @@ describe('legacy Edge voice identifiers', () => {
     assert.equal(readAllConfig(paths).main.voiceName, 'custom/personal-voice');
   });
 });
+
+describe('readAllConfig —— 撞击动画（animations.impacts / physics.impactAnimEnabled）', () => {
+  /** 取 main 条目的成品配置 */
+  const mainOf = (paths: ConfigPaths): Record<string, unknown> => readAllConfig(paths).main;
+
+  test('合法的 impacts 与 impactAnimEnabled 原样进成品', () => {
+    const paths = withBase(
+      {},
+      {
+        animations: { ...BASE.animations, impacts: ['撞击A', '撞击B'] },
+        physics: { ...BASE.physics, impactAnimEnabled: false },
+      },
+    );
+    const main = mainOf(paths);
+    assert.deepEqual((main.animations as Record<string, unknown>).impacts, ['撞击A', '撞击B']);
+    assert.equal((main.physics as Record<string, unknown>).impactAnimEnabled, false);
+  });
+
+  test('impacts 含空串 → 整段 animations 非法，回落内置默认', () => {
+    const paths = withBase({}, { animations: { ...BASE.animations, impacts: ['撞击A', ''] } });
+    assert.equal((mainOf(paths).animations as Record<string, unknown>).impacts, undefined);
+  });
+
+  test('impactAnimEnabled 不是布尔 → 整段 physics 非法，回落内置默认', () => {
+    const paths = withBase({}, { physics: { ...BASE.physics, impactAnimEnabled: 'yes' } });
+    assert.equal((mainOf(paths).physics as Record<string, unknown>).impactAnimEnabled, undefined);
+  });
+});

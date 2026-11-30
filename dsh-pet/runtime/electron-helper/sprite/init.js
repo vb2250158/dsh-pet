@@ -57,6 +57,9 @@ Object.assign(PetSprite.prototype, {
     this.moveToken = 0;
     this.pendingMove = null;
     this.customPos = null; // 拖拽后的会话内位置（{rx, ry} 比例）；restart 回角落
+    // 上一次上报给主进程的窗口落位键（见 shared 的 windowFitKey）：落位没变就不必再搬窗口，
+    // 否则系统翻转 backing scale 引发的 resize 会与原样重发形成自激回路（issue #403）
+    this._lastFitKey = null;
   },
 
   /** 菜单、气泡、提示、余额、碎碎念、工作状态、占用锁与对话弹窗的开关状态。 */
@@ -308,6 +311,10 @@ Object.assign(PetSprite.prototype, {
         const vx = Number(payload && payload.vx);
         const vy = Number(payload && payload.vy);
         if (Number.isFinite(vx) && Number.isFinite(vy)) this.onDeskHit(toLocal(vx), toLocal(vy));
+        // 被撞方按同一套开关、速度门槛与播放态判断演撞击动画；飞行方已在自己那边播过，互不影响。
+        if (payload && payload.impact === true) {
+          this.playImpactAnim(Math.hypot(toLocal(vx), toLocal(vy)));
+        }
       });
     }
   },

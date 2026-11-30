@@ -709,6 +709,130 @@ describe('createChatMemory —— 第三方记忆提供者', () => {
       rmSync(ws.dir, { recursive: true, force: true });
     }
   });
+
+  test('生成：实现声明了 generate 就只走它，内置生成一次都不调', async () => {
+    registerChatMemoryProvider({
+      id: 'pc',
+      name: 'PC',
+      generate: () => ({ ok: true, text: '第三方说的' }),
+    });
+    const ws = tempWorkspace({
+      memory: { provider: 'pc', powercontext: { endpoint: 'http://127.0.0.1:8000', token: '', optimizeQuery: false } },
+      chatImageEnabled: false,
+      chatAnimationEnabled: false,
+    });
+    // 内置生成一旦被调用就抛错：拿到成功结果即证明这一轮没走内置。
+    const ctx = {
+      agentDefaultModel: { currentSelection: () => ({ provider: 'test', model: 'test-model' }) },
+      llm: {
+        stream: () => {
+          throw new Error('不该调内置生成');
+        },
+      },
+    };
+    try {
+      const r = await createMemory('在的', ws, undefined, undefined, undefined, ctx).chatWithPet('main', '在吗');
+      assert.equal(r.ok, true);
+      assert.equal(r.ok === true && r.text, '第三方说的');
+      assert.equal(readMessages(ws.userRoot)[1]?.content, '第三方说的', '第三方文本原样落盘');
+    } finally {
+      rmSync(ws.dir, { recursive: true, force: true });
+    }
+  });
+
+  test('第三方生成沿用本轮记录与超时信号，分发前保存实际请求', async () => {
+    const ws = tempWorkspace({
+      memory: { provider: 'pc', powercontext: { endpoint: 'http://127.0.0.1:8000', token: '', optimizeQuery: false } },
+      chatImageEnabled: false,
+      chatAnimationEnabled: false,
+    });
+    let generateCalls = 0;
+    let dispatchCalls = 0;
+    registerChatMemoryProvider({
+      id: 'pc',
+      name: 'PC',
+      generate: (input, signal) => {
+        generateCalls++;
+        assert.equal(input.signal, signal);
+        assert.equal(signal.aborted, false);
+        return generateChat({ ...input, userText: '实际第三方输入' });
+      },
+    });
+    try {
+      const memory = createMemory('第三方回复', ws, undefined, undefined, undefined, () => {
+        dispatchCalls++;
+        assert.equal(userTextOf(readRequests(ws.userRoot)[0]?.request), '实际第三方输入');
+      });
+      assert.deepEqual(await memory.chatWithPet('main', '用户原文'), { ok: true, text: '第三方回复' });
+      assert.equal(generateCalls, 1);
+      assert.equal(dispatchCalls, 1);
+      const [request] = readRequests(ws.userRoot);
+      const [message] = readMessages(ws.userRoot);
+      assert.equal(request?.turnTs, message?.ts);
+      assert.equal(message?.content, '用户原文');
+    } finally {
+      rmSync(ws.dir, { recursive: true, force: true });
+    }
+  });
+
+  test('生成抛错：整轮失败、不写盘、不回落到内置', async () => {
+    registerChatMemoryProvider({
+      id: 'pc',
+      name: 'PC',
+      generate: () => {
+        throw new Error('上游挂了');
+      },
+    });
+    const ws = tempWorkspace({
+      memory: { provider: 'pc', powercontext: { endpoint: 'http://127.0.0.1:8000', token: '', optimizeQuery: false } },
+      chatImageEnabled: false,
+      chatAnimationEnabled: false,
+    });
+    const ctx = {
+      agentDefaultModel: { currentSelection: () => ({ provider: 'test', model: 'test-model' }) },
+      llm: {
+        stream: () => {
+          throw new Error('不该调内置生成');
+        },
+      },
+    };
+    try {
+      const r = await createMemory('在的', ws, undefined, undefined, undefined, ctx).chatWithPet('main', '在吗');
+      assert.equal(r.ok, false);
+      assert.equal(r.ok === false && r.message, '上游挂了');
+      assert.throws(() => readMessages(ws.userRoot), '失败不写盘：记忆文件不该被创建');
+    } finally {
+      rmSync(ws.dir, { recursive: true, force: true });
+    }
+  });
+
+  test('生成返回非法形状：按失败处理，不回落到内置', async () => {
+    registerChatMemoryProvider({
+      id: 'pc',
+      name: 'PC',
+      generate: () => ({ ok: true }) as never,
+    });
+    const ws = tempWorkspace({
+      memory: { provider: 'pc', powercontext: { endpoint: 'http://127.0.0.1:8000', token: '', optimizeQuery: false } },
+      chatImageEnabled: false,
+      chatAnimationEnabled: false,
+    });
+    const ctx = {
+      agentDefaultModel: { currentSelection: () => ({ provider: 'test', model: 'test-model' }) },
+      llm: {
+        stream: () => {
+          throw new Error('不该调内置生成');
+        },
+      },
+    };
+    try {
+      const r = await createMemory('在的', ws, undefined, undefined, undefined, ctx).chatWithPet('main', '在吗');
+      assert.equal(r.ok, false);
+      assert.equal(r.ok === false && r.message, '生成实现返回了非法结果');
+    } finally {
+      rmSync(ws.dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('createChatMemory —— 并发', () => {

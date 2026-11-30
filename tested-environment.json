@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "support": "Current maintained Windows source Web and Pet helper only",
   "core": {
-    "version": "0.2.3-alpha.2",
-    "commit": "7e2815dbdcf752f4ebb2db5fd61cf67319200025"
+    "version": "0.2.3-alpha.3",
+    "commit": "0253d4c0c893c090a8efbb008c078923de13c12b"
   },
   "runtime": {
     "os": "Windows",
@@ -13,13 +13,19 @@
     "pnpm": "11.28.5"
   },
   "candidate": {
-    "pluginVersion": "0.4.9-fork.5",
-    "status": "Windows source and package candidate; maintained Web profile and native Helper GUI acceptance pending",
-    "upstreamCommit": "e8ed9e10071dd82d5f690e5ea421f1a2b7b79ffa",
-    "integration": "Fifteen upstream commits, retaining fork request persistence, legacy configuration defaults, and assistant and browser entry points.",
+    "pluginVersion": "0.4.9-fork.7",
+    "status": "Windows source, package preparation and exact Core peer loading verified. Maintained full Web profile and native Helper GUI acceptance pending.",
+    "upstreamCommit": "e314a33e09d1ccab5ae9a0186c4919b5e1c686eb",
+    "integration": "Eleven upstream commits. Retains durable model requests, legacy voice selection, assistant entry and foreground-browser behavior.",
     "coreCandidate": {
-      "version": "0.2.3-alpha.2",
-      "commit": "7e2815dbdcf752f4ebb2db5fd61cf67319200025"
+      "version": "0.2.3-alpha.3",
+      "commit": "0253d4c0c893c090a8efbb008c078923de13c12b"
+    },
+    "checks": {
+      "focusedBehavior": 474,
+      "headlessRuntimeScripts": 35,
+      "probe": 9,
+      "failed": 0
     }
   },
   "packagingCandidate": {

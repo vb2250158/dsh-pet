@@ -4,7 +4,8 @@
  * 需求：三种形态下同一个工具项要有三种去向与文案——桌面应用「打开软件」（把主窗口叫回前台）、
  * 独立模式「打开 AI 设置」（本机设置页）、dsh web「打开网站」（DSH 站点）。
  * 判定逻辑已抽成纯函数 {@link resolveOpenTarget}，直接断言行为；两侧装配（宿主注入与 helper 解析）
- * 各自构建、无法互相 import，仍用源码断言守住接线。
+ * 各自构建、无法互相 import，仍用源码断言守住接线。宿主形态判定归 ./host-shape.ts，那里有行为单测，
+ * 这里只守「三态注入」这一条接线。
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -65,11 +66,7 @@ describe('resolveOpenTarget：形态判定', () => {
 });
 
 describe('装配接线：宿主注入 → helper 解析 → 渲染端文案', () => {
-  test('宿主：桌面应用判定 + 三态注入', () => {
-    assert.ok(
-      /const isDesktopHost = \(\): boolean => Boolean\(process\.versions\.electron\)/.test(host),
-      '宿主必须用 process.versions.electron 判定形态（桌面应用以 ELECTRON_RUN_AS_NODE 跑，该字段仍在；dsh web 是纯 Node）',
-    );
+  test('宿主：三态注入', () => {
     assert.ok(
       /DSH_PET_OPEN_TARGET: resolveOpenTarget\(siteUrl, isDesktopHost\(\)\)/.test(host),
       'launchHelper 必须注入三态（只注入 desktop/site 会让 web 与独立模式共用一档）',
@@ -86,12 +83,16 @@ describe('装配接线：宿主注入 → helper 解析 → 渲染端文案', ()
     assert.ok(/openTarget: OPEN_TARGET/.test(main), '形态要沿窗口 query 透到渲染端（文案在那里决定）');
     assert.ok(/shell\.openExternal\('dsh:\/\/open'\)/.test(main), '桌面宿主必须走 dsh://open 唤起应用窗口');
     assert.ok(
-      /(?:OPEN_TARGET|openTarget) === 'desktop'\) \{[\s\S]*?openSite\(url\)/.test(main),
+      /if \(openTarget === 'desktop' && parsed\.searchParams\.get\('voice-assistant'\) !== '1'\) \{[\s\S]*?focusDesktopApp\(\)\.catch\(\(error\) => \{[\s\S]*?openSite\(url\);/.test(main),
       'dsh:// 失败要回落成打开站点（协议未注册时不能"点了没反应"）',
     );
     assert.ok(
-      /const openSite = \(url\) => \{[\s\S]*?shell\.openExternal\(target\)/.test(main),
-      'site 路径（含回落）必须仍是原来那条打开站点的实现',
+      /const openSite = \(url\) => \{[\s\S]*?openInBrowser\(exePath, target\)\) return;\s*openInDefaultBrowser\(target\);/.test(main),
+      '站点应优先用最近的浏览器，拿不到浏览器或启动失败时使用默认浏览器',
+    );
+    assert.ok(
+      /const openInDefaultBrowser = \(target\) => \{\s*shell\.openExternal\(target\)/.test(main),
+      '默认浏览器使用系统打开入口',
     );
     assert.ok(
       (main.match(/dsh:\/\/open/g) ?? []).length === 1,
