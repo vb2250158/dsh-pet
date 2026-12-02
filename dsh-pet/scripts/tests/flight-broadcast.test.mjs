@@ -124,10 +124,14 @@ test('飞行逐帧更新窗口并捎带速度', () => {
   );
   const sprite = new Sprite();
   const positions = [];
+  const tilts = [];
   Object.assign(sprite, {
     stopDragFollow: () => {},
     stopMove: () => {},
     throwToken: 0,
+    updateTilt(vx, vy, resting) {
+      tilts.push({ vx, vy, resting });
+    },
     throwSpaceOf: () => ({ bounds: [{ maxY: 1000 }] }),
     physics: { petCollision: false },
     sendBounds(x, y) {
@@ -142,4 +146,8 @@ test('飞行逐帧更新窗口并捎带速度', () => {
   assert.equal(positions.length, 3);
   assert.equal(positions[2].x, 30);
   assert.equal(positions[2].vx, 600);
+  assert.deepEqual(
+    tilts,
+    Array.from({ length: 3 }, () => ({ vx: 600, vy: 0, resting: false })),
+  );
 });

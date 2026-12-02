@@ -13,19 +13,13 @@
     "pnpm": "11.28.5"
   },
   "candidate": {
-    "pluginVersion": "0.4.9-fork.7",
-    "status": "Windows source, package preparation and exact Core peer loading verified. Maintained full Web profile and native Helper GUI acceptance pending.",
-    "upstreamCommit": "e314a33e09d1ccab5ae9a0186c4919b5e1c686eb",
-    "integration": "Eleven upstream commits. Retains durable model requests, legacy voice selection, assistant entry and foreground-browser behavior.",
+    "pluginVersion": "0.4.9-fork.8",
+    "upstreamCommit": "bea9f734ae540a5815db0dacee38093fd79c9a02",
+    "status": "Private source candidate; Windows Node 24.22.3 focused behavior, build, typecheck and lint verified. Combined profile, browser and native Electron acceptance pending.",
+    "integration": "Fourteen upstream commits; fork navigation/auth, topmost recovery, durable chat requests, legacy voice and memory-provider behavior retained.",
     "coreCandidate": {
       "version": "0.2.3-alpha.3",
-      "commit": "0253d4c0c893c090a8efbb008c078923de13c12b"
-    },
-    "checks": {
-      "focusedBehavior": 474,
-      "headlessRuntimeScripts": 35,
-      "probe": 9,
-      "failed": 0
+      "status": "Current maintained combined-profile acceptance pending"
     }
   },
   "packagingCandidate": {

@@ -219,6 +219,9 @@ export const pt: Record<Key, string> = {
   environmentDetect: 'Detectar',
   environmentDetected: 'Preenchido: {city}',
   environmentDetectFailed: 'Falha na detecção — informe a cidade manualmente',
+  cardReset: 'Restaurar padrões',
+  confirmReset:
+    'Restaurar padrões? Os campos deste cartão voltarão aos padrões incluídos e serão salvos imediatamente; suas alterações neste cartão serão perdidas.',
   physicsTitle: 'Física (sensação de arrastar e arremessar)',
   physicsHint:
     'Padrão global, compartilhado por todos os pets (um pet pack pode sobrescrever no arquivo do próprio tipo); gravado na configuração do usuário ao "Salvar" (nunca na hora). No navegador vale na hora; no desktop vale quando o "Salvar" recarrega as janelas do pet.',
@@ -247,6 +250,9 @@ export const pt: Record<Key, string> = {
   physicsDragSpring: 'Seguir com mola',
   physicsDragSpringHint:
     'Ligado (padrão): uma mola sobreamortecida segue o ponteiro, o pet fica um pouco atrás e o toque é suave. Desligado: seguir rígido em tempo real, o pet gruda no cursor. A força de arremesso não muda.',
+  physicsFlightTilt: 'Inclinação no voo',
+  physicsFlightTiltHint:
+    'Ligado (padrão): o corpo inclina na direção da velocidade e volta a ficar ereto ao pousar ou parar. Desligado: o corpo fica sempre ereto. Só a postura muda, não a trajetória.',
   physicsHaptic: 'Vibração ao colidir',
   physicsHapticHint:
     'Uma vibração por impacto (paredes, chão, teto, outros pets). Funciona no Chrome/Edge; não no iOS nem em navegadores WebView como o Via. O modo Não perturbe bloqueia o vibrador.',

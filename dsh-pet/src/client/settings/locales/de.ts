@@ -220,6 +220,9 @@ export const de: Record<Key, string> = {
   environmentDetect: 'Erkennen',
   environmentDetected: 'Eingesetzt: {city}',
   environmentDetectFailed: 'Erkennung fehlgeschlagen – Stadt bitte manuell eintragen',
+  cardReset: 'Auf Standard zurücksetzen',
+  confirmReset:
+    'Auf Standard zurücksetzen? Die Felder dieser Karte werden auf die mitgelieferten Standardwerte zurückgesetzt und sofort gespeichert; Ihre Änderungen an dieser Karte gehen verloren.',
   physicsTitle: 'Physik (Zieh- und Wurfgefühl)',
   physicsHint:
     'Globaler Standard für alle Pets (ein Pet-Pack kann ihn in seiner Art-Datei überschreiben); wird beim „Speichern" in die Benutzerkonfiguration geschrieben (kein sofortiges Schreiben). Im Browser sofort wirksam, im Desktop-Modus, sobald das Speichern die Pet-Fenster neu lädt.',
@@ -247,6 +250,9 @@ export const de: Record<Key, string> = {
   physicsDragSpring: 'Feder-Folgen',
   physicsDragSpringHint:
     'An (Standard): Eine überdämpfte Feder folgt dem Zeiger, das Pet hängt leicht zurück und wirkt weich. Aus: starres Echtzeit-Folgen, das Pet klebt am Cursor. Die Wurfkraft bleibt unverändert.',
+  physicsFlightTilt: 'Neigung im Flug',
+  physicsFlightTiltHint:
+    'An (Standard): Der Körper neigt sich in Flugrichtung und richtet sich nach dem Landen oder Stillstand wieder auf. Aus: Der Körper bleibt immer aufrecht. Nur die Haltung – die Flugbahn bleibt gleich.',
   physicsHaptic: 'Kollisions-Vibration',
   physicsHapticHint:
     'Ein Impuls pro Treffer (Wand, Boden, Decke, andere Pets). Funktioniert in Chrome/Edge; nicht auf iOS oder in WebView-Hüllen wie Via. „Nicht stören“ blockiert die Vibration.',

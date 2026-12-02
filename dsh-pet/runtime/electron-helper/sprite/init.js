@@ -52,6 +52,11 @@ Object.assign(PetSprite.prototype, {
     this.squashRef = null;
     this.squashToken = 0;
     this.pendingSquash = false;
+    // 飞行倾斜：当前角度、回正 rAF 与世代号（起飞/停止时 +1，迟到的帧自弃）
+    this.tiltDeg = 0;
+    this.tiltRef = null;
+    this.tiltToken = 0;
+    this.tiltLast = 0;
     this._interactive = null; // 当前可交互状态（null=未定；只在变化时发 IPC，避免逐帧刷屏）
     this.moveRef = null;
     this.moveToken = 0;
@@ -260,21 +265,23 @@ Object.assign(PetSprite.prototype, {
       },
       { signal: ac.signal },
     );
-    window.addEventListener(
-      'mouseleave',
-      () => {
-        // 光标离开窗口：菜单若开着立刻收起（窗口内 DOM，离开即不可达），再恢复穿透。
-        // 拖拽中与对话弹窗开着都不恢复：前者会绕过 busy 并丢失 pointerup，后者要留光标回来点输入框。
-        this.closeMenu();
-        if (!this.chatOpen && !this.todoOpen && !this.dragState.active) this.setInteractive(false);
-      },
-      { signal: ac.signal },
-    );
+    const onLeave = () => {
+      // 光标离开窗口：菜单若开着立刻收起（窗口内 DOM，离开即不可达），再恢复穿透。
+      // 拖拽中与对话弹窗开着都不恢复：前者会绕过 busy 并丢失 pointerup，后者要留光标回来点输入框。
+      this.closeMenu();
+      if (!this.dragState.active) {
+        this.hoverBody = false;
+        this.setTip(false);
+      }
+      if (!this.chatOpen && !this.todoOpen && !this.dragState.active) this.setInteractive(false);
+    };
+    window.addEventListener('mouseleave', onLeave, { signal: ac.signal });
+    document.addEventListener('mouseleave', onLeave, { signal: ac.signal });
 
     // 主进程兜底：宠物自己走开、或窗口被别的窗口接走时页面收不到 mousemove，提示会一直亮着；
     // 主进程按光标轮询判定「刚离开身体」后通知这里收起（setTip 幂等，与 mousemove 判定不冲突）。
     if (window.petBridge && typeof window.petBridge.onPointerLeft === 'function') {
-      window.petBridge.onPointerLeft(() => this.setTip(false));
+      window.petBridge.onPointerLeft(() => ((this.hoverBody = false), this.setTip(false)));
     }
 
     this.subscribeCollision();

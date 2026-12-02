@@ -219,6 +219,9 @@ export const en: Record<Key, string> = {
   environmentDetect: 'Detect',
   environmentDetected: 'Filled in: {city}',
   environmentDetectFailed: 'Detection failed — enter the city name manually',
+  cardReset: 'Restore defaults',
+  confirmReset:
+    'Restore defaults? The fields on this card go back to the built-in defaults and are saved immediately; your changes on this card will be lost.',
   physicsTitle: 'Physics (drag & throw feel)',
   physicsHint:
     'Global default, shared by every pet (a pet pack may override it in its own kind file); written to the user config on "Save" (never written immediately). Applies instantly in the browser; on the desktop it applies once Save reloads the pet windows.',
@@ -247,6 +250,9 @@ export const en: Record<Key, string> = {
   physicsDragSpring: 'Spring follow',
   physicsDragSpringHint:
     'On (default): an overdamped spring chases the pointer, so the pet trails slightly and feels soft. Off: rigid real-time follow — the pet sticks to the cursor. Throw strength is unaffected.',
+  physicsFlightTilt: 'Flight tilt',
+  physicsFlightTiltHint:
+    'On (default): the body leans along its velocity in flight and eases back upright once it lands or stops. Off: the body always stays upright. Posture only — the flight path is unchanged.',
   physicsHaptic: 'Collision haptics',
   physicsHapticHint:
     'One buzz per hit (walls, floor, ceiling, other pets). Works in Chrome/Edge; not on iOS or WebView shells like Via. Do Not Disturb blocks it.',

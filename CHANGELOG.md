@@ -1,3 +1,9 @@
+# 0.4.9-fork.8
+
+合入上游飞行倾斜、长文本气泡修复和按卡片恢复默认。保留同源导航鉴权、最近使用的浏览器、Windows 置顶恢复及维护版请求存储预算。桌面宿主唤起由宿主自身处理，避免全局协议拉起其它应用；现有 Electron 不由本次源码合并替换。
+
+Integrates upstream flight tilt, long-text bubble wrapping and per-card defaults. Preserves same-origin navigation checks, remembered-browser navigation, Windows topmost recovery and maintained request storage budgets. Desktop hosts handle their own reveal action instead of invoking a global application protocol; this source merge does not replace an existing Electron installation.
+
 # 0.4.9-fork.7
 
 跟进上游宠物撞击动画、抛掷碰撞、Windows 缩放接缝和通知回焦。记忆提供方可接管回复生成，仍通过本轮的请求记录入口保存实际模型输入，并使用同一个取消信号。保留旧 Edge 音色、维护版前台浏览器和 Core 0.2.3-alpha.3 的依赖声明。

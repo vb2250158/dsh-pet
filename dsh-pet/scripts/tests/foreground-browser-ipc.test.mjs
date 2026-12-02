@@ -16,6 +16,7 @@ function fixture({ launchError, fallbackError } = {}) {
   const context = {
     module: { exports: {} },
     URL,
+    setTimeout,
     process: { env: { DSH_PET_SITE_URL: 'http://127.0.0.1:1234/?login=synthetic-secret' } },
     console: { error: (...values) => logs.push(values), warn: (...values) => logs.push(values) },
     require(name) {
@@ -33,6 +34,7 @@ function fixture({ launchError, fallbackError } = {}) {
             return child;
           },
         };
+      if (name === '../linux-activate.js') return { activateLinuxBrowser: async () => false };
       return { decideWindowIgnore: () => false };
     },
   };
@@ -49,7 +51,7 @@ function fixture({ launchError, fallbackError } = {}) {
         if (fallbackError) throw fallbackError;
       },
     },
-    openTarget: 'site',
+    openTarget: 'web',
     siteOrigin: 'http://127.0.0.1:1234',
     lastActiveBrowserExe: () => 'C:\\Browser\\chrome.exe',
   });

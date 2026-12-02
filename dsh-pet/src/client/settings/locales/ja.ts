@@ -216,6 +216,9 @@ export const ja: Record<Key, string> = {
   environmentDetect: '検出',
   environmentDetected: '入力しました：{city}',
   environmentDetectFailed: '検出に失敗しました。都市名を手入力してください',
+  cardReset: '既定に戻す',
+  confirmReset:
+    '既定に戻しますか？このカードの項目は内蔵の既定値に戻り、すぐに保存されます。このカードでの変更は失われます。',
   physicsTitle: '物理（ドラッグ＆投げの感触）',
   physicsHint:
     'グローバルデフォルトで、すべてのペットに共通です（pet pack は自身の種類ファイルで個別に上書きできます）。「保存」時にユーザー設定へ書き込まれます（即時書き込みはしません）。ブラウザでは保存後すぐに反映され、デスクトップでは保存でペットウィンドウが再読み込みされてから反映されます。',
@@ -241,6 +244,9 @@ export const ja: Record<Key, string> = {
   physicsDragSpring: 'バネ追従',
   physicsDragSpringHint:
     'オン（既定）＝過減衰バネでポインタを追うため、少し遅れて柔らかく付いてきます。オフ＝剛体追従で、ペットがマウスに直接張り付きます。投げる強さには影響しません。',
+  physicsFlightTilt: '飛行中の傾き',
+  physicsFlightTiltHint:
+    'オン（既定）＝飛んでいる間は速度の向きに体が傾き、着地または停止すると起き直ります。オフ＝体は常に直立のままです。姿勢だけで、飛ぶ軌道は変わりません。',
   physicsHaptic: '衝突時の振動',
   physicsHapticHint:
     '壁・床・天井・ペット同士の衝突ごとに 1 回振動します。Chrome / Edge で動作。iOS と Via のような WebView ブラウザでは無効。サイレント/集中モードは振動を止めます。',

@@ -221,6 +221,9 @@ export const fr: Record<Key, string> = {
   environmentDetect: 'Détecter',
   environmentDetected: 'Rempli : {city}',
   environmentDetectFailed: 'Échec de la détection — saisissez la ville manuellement',
+  cardReset: 'Rétablir les valeurs',
+  confirmReset:
+    'Rétablir les valeurs ? Les champs de cette carte reviendront aux valeurs par défaut intégrées et seront enregistrés immédiatement ; vos modifications sur cette carte seront perdues.',
   physicsTitle: 'Physique (ressenti du glisser-lancer)',
   physicsHint:
     "Valeurs par défaut globales, partagées par tous les compagnons (un pet pack peut les remplacer dans son propre fichier de type) ; écrites dans la configuration utilisateur lors de l'enregistrement (jamais immédiatement). Appliquées immédiatement dans le navigateur ; sur le bureau, après que l'enregistrement a rechargé les fenêtres des compagnons.",
@@ -250,6 +253,9 @@ export const fr: Record<Key, string> = {
   physicsDragSpring: 'Suivi à ressort',
   physicsDragSpringHint:
     "Activé (par défaut) : un ressort sur-amorti suit le pointeur, le compagnon accuse un léger retard et le rendu est souple. Désactivé : suivi rigide en temps réel, le compagnon colle au curseur. La force de lancer n'est pas modifiée.",
+  physicsFlightTilt: 'Inclinaison en vol',
+  physicsFlightTiltHint:
+    "Activé (par défaut) : le corps s'incline dans la direction de la vitesse et se redresse à l'atterrissage ou à l'arrêt. Désactivé : le corps reste toujours droit. Seule la posture change, pas la trajectoire.",
   physicsHaptic: 'Vibration aux collisions',
   physicsHapticHint:
     'Une vibration par impact (murs, sol, plafond, autres compagnons). Fonctionne dans Chrome/Edge ; pas sur iOS ni dans les coques WebView comme Via. Le mode Ne pas déranger la bloque.',

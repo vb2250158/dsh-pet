@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { petTransform } from '../shared/physics/tilt.ts';
 
 class Video {
   src = '';
@@ -37,6 +38,7 @@ class Sprite {
   videoB = new Video();
   assetBase = '/synthetic/';
   facing = 'left';
+  tiltDeg = 0;
   pet = { id: 'synthetic-pet' };
   pendingSquash = false;
   pendingMove = null;
@@ -56,7 +58,7 @@ class Sprite {
 
 runInNewContext(readFileSync(new URL('../../runtime/electron-helper/sprite/playback.js', import.meta.url), 'utf8'), {
   PetSprite: Sprite,
-  S: { ANIMATION_EXT: '.webm' },
+  S: { ANIMATION_EXT: '.webm', petTransform },
   window: { setTimeout: (): number => 1, clearTimeout(): void {} },
   console,
 });
@@ -97,4 +99,13 @@ test('switching from a loop to a one-shot retains the next animation mode', () =
   assert.equal(sprite.once, true);
   assert.equal(sprite.videoA.loop, false);
   assert.equal(sprite.videoB.onended, null);
+});
+
+test('switching playback retains the active flight tilt on the new video', () => {
+  const sprite = new Sprite();
+  sprite.tiltDeg = 90;
+  sprite.switchTo('working', false);
+  assert.equal(sprite.videoB.style.transform, 'rotate(90deg)');
+  sprite.playOnce('success');
+  assert.equal(sprite.videoA.style.transform, 'rotate(90deg)');
 });

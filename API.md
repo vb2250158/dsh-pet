@@ -15,6 +15,7 @@ dsh-pet 的宿主半侧向 DSH 自己的 Web 服务注册了**一条前缀路由
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `GET /dsh-pet-7340/state`       | **轮询唯一数据源**：所有状态位都在这里；带 `?since=&timeout=` 可长轮询                                     |
 | `GET /dsh-pet-7340/config`      | 读合并后的成品配置（内置默认 + 用户层，字段已填满）                                                        |
+| `GET /dsh-pet-7340/config/defaults` | 读**内置默认**配置（不合并用户层）：包内 `assets/config.jsonc` 的解析结果，设置页按卡片「恢复默认」的取值来源 |
 | `GET /dsh-pet-7340/config/meta` | 配置文件路径、日志文件路径、各类数据落盘位置、卸载该用哪个 profile                                         |
 | `GET /dsh-pet-7340/models`      | 可用服务商与模型清单（与 DSH 自己的模型选择器同源）                                                        |
 | `GET /dsh-pet-7340/chat?pet=`   | 读某只桌宠最近的对话记忆窗口；带 `?rounds=` 可指定本次读取的轮数（0–200，不传用配置的 `chatMemoryRounds`） |
@@ -80,7 +81,7 @@ New requests carry an optional `id` for concurrent turn association. Existing re
 | `POST /dsh-pet-7340/sleep?pet=`           | **让它睡下**：从 `animations.sleep` 里挑一整套（开始/循环/起来）写进 `pets.<id>.sleep`；睡着期间自动来源与手动触发一律拒绝（持锁时让路）；没配睡觉动画回 `no-sleep-animations` |
 | `POST /dsh-pet-7340/wake?pet=`            | **叫醒**：播「起来」后回随机链；本来没睡也回 ok（幂等）                                                                                                                        |
 | `POST /dsh-pet-7340/focus-session`        | **跳会话**：让页面切到指定会话；桌面端点会话气泡走这条                                                                                                                          |
-| `POST /dsh-pet-7340/reveal`               | **把 DSH 窗口叫回前台**（**内部通道**，第三方不用调）：点系统通知时由浏览器半侧调用，Windows 经 `explorer` 转发 `dsh://open`；回 `revealed`，非桌面宿主与 spawn 失败都是结论不是错误 |
+| `POST /dsh-pet-7340/reveal`               | **把 DSH 窗口叫回前台**（**内部通道**，第三方不用调）：点系统通知、右键「打开软件」、点工作状态气泡都走它；宿主重新拉起自己（`process.execPath`），靠单实例锁唤回窗口；回 `revealed`，非桌面宿主与 spawn 失败都是结论不是错误 |
 
 ## 五、改配置与重载
 
