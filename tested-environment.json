@@ -13,10 +13,10 @@
     "pnpm": "11.28.5"
   },
   "candidate": {
-    "pluginVersion": "0.4.9-fork.8",
-    "upstreamCommit": "bea9f734ae540a5815db0dacee38093fd79c9a02",
-    "status": "Private source candidate; Windows Node 24.22.3 focused behavior, build, typecheck and lint verified. Combined profile, browser and native Electron acceptance pending.",
-    "integration": "Fourteen upstream commits; fork navigation/auth, topmost recovery, durable chat requests, legacy voice and memory-provider behavior retained.",
+    "pluginVersion": "0.4.10-fork.1",
+    "upstreamCommit": "54f50881a89d2d060b9314374f5cdc48321187fa",
+    "status": "Windows Node 24.22.3 focused tests, plugin and helper build, typecheck, lint and OpenAPI verified. Combined-profile Web and native desktop acceptance pending.",
+    "integration": "Six upstream commits; tab visibility is isolated per page and Windows release automation remains in scope.",
     "coreCandidate": {
       "version": "0.2.3-alpha.3",
       "status": "Current maintained combined-profile acceptance pending"

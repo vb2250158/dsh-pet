@@ -1,3 +1,7 @@
+# 0.4.10-fork.1
+
+Integrates six upstream commits. Automatic chatter and sleep talk pause for Web-only pets when every DSH page is hidden, and each page reports its own state. Pet settings keep the same kind selected after deleting an instance. Windows helper configuration, skins, browser navigation and stored conversations remain readable. Linux standalone packaging is carried in source.
+
 # 0.4.9-fork.8
 
 合入上游飞行倾斜、长文本气泡修复和按卡片恢复默认。保留同源导航鉴权、最近使用的浏览器、Windows 置顶恢复及维护版请求存储预算。桌面宿主唤起由宿主自身处理，避免全局协议拉起其它应用；现有 Electron 不由本次源码合并替换。

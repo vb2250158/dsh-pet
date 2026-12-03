@@ -55,6 +55,7 @@ dsh-pet 的宿主半侧向 DSH 自己的 Web 服务注册了**一条前缀路由
 | `GET /dsh-pet-7340/memory/providers`   | 记忆实现目录：`{ providers: [{ id, name }] }`，即配置项 `main.memoryProvider` 的取值来源；内置 `native` 恒在首位，其余按注册顺序追加                                                                                                                     |
 | `POST /dsh-pet-7340/balance`           | 立即刷新一次余额（可见效果同样是弹气泡 + 档位动画）；带 `?pet=`（需 `surface=`）时只让这只弹，不带则所有开启余额的宠物都弹 |
 | `POST /dsh-pet-7340/environment`       | **查环境**：城市 + 天气；带 `?pet=`（需 `surface=`）时写进 `sections.env`，`?fresh=1` 跳过缓存 |
+| `POST /dsh-pet-7340/page-visible`      | 渲染端上报「DSH 页面是否被看见」（**内部通道**，第三方不用调）：`{"pageId":"…","sequence":1,"visible":true\|false}`。没有页面在 60 秒内上报可见时，暂停 `display=web` 的自动碎碎念与梦话 |
 
 新请求包含可选 `id`，用于并发完成时关联本轮；已有记录继续按原字段读取。成功轮次的时间标识在持久拥有者短锁内分配，同一宠物的并发轮次保持不同值。可选查询模型与主回复共用请求预算及保存入口；轮次结束后拒绝开启新的请求记录。
 
