@@ -2,6 +2,8 @@
 
 从 Git 安装本包时，需要对已审查的固定提交允许构建脚本。`prepare` 与 `prepack` 调用 `npm run build:plugin`，生成 Host/Web 入口及现有桌宠 Helper 需要的 `shared-core.js`。`--ignore-scripts` 会跳过此步骤，不能把缺少入口的依赖导入视为安装完成。
 
+根清单以精确版本禁止 `electron-winstaller@5.4.0` 的安装脚本。该依赖用于桌面发布，源码 Web 构建无需运行它。安装时继续开启 npm 的严格脚本审批。
+
 本路径不构建 standalone、Electron 应用或安装包。开发者需要完整发布检查时显式运行 `npm run prepack:release`；原有完整 `npm run build` 与内层发布命令保留。
 
 # 安装（dsh-pet）

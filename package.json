@@ -71,6 +71,9 @@
     "prepare": "npm run build:plugin",
     "prepack:release": "npm --prefix dsh-pet run prepack"
   },
+  "allowScripts": {
+    "electron-winstaller@5.4.0": false
+  },
   "license": "MIT",
   "engines": {
     "node": ">=22.12.0"
