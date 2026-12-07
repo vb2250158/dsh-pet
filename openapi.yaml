@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: dsh-pet HTTP API
-  version: 0.4.10-fork.1
+  version: 0.4.12-fork.1
   summary: DSH 桌宠插件的宿主 HTTP 接口
   description: |
     dsh-pet 的宿主（host）半侧通过 DSH 的 `webServer` 服务注册**一条前缀路由** `/dsh-pet-7340`，
@@ -382,8 +382,9 @@ paths:
       operationId: refreshBalance
       summary: 立即刷新一次余额
       description: |
-        用**当前对话的服务商**（`ctx.agentDefaultModel.currentSelection()`）查一次余额，
-        并把结果写进 `sections.balance`。这是 `POST` 动作端点，**不返回余额数据**。
+        用**配置项 `main.balanceProvider` 指定的服务商**查一次余额，并把结果写进 `sections.balance`；
+        该配置为空（默认）时跟随当前对话的服务商（`ctx.agentDefaultModel.currentSelection()`）。
+        这是 `POST` 动作端点，**不返回余额数据**。可选的服务商见 `/balance/providers`。
 
         - 余额不可用时（服务商不支持 / 缺凭证 / 抓取失败）同样写入 S，
           以 `{ ok: false, reason, message }` 形式表达；此时本端点**依然返回 `ok: true`**，
@@ -419,6 +420,43 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/OkResponse"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+
+  /dsh-pet-7340/balance/providers:
+    get:
+      tags: [Action]
+      operationId: getBalanceProviders
+      summary: 列出可用的余额服务商
+      description: |
+        与配置项 `main.balanceProvider` 同源；内置服务商按登记顺序排在前面，第三方随后。
+        前端据此渲染选择器，不要硬编码 id。
+
+        「跟随当前对话服务商」是配置空值的语义，**不是**目录里的一项。
+      responses:
+        "200":
+          description: 服务商目录，按注册顺序。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, providers]
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+                  providers:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name]
+                      properties:
+                        id:
+                          type: string
+                          description: provider id，如 `commandcode`；写进配置 `main.balanceProvider` 的就是它。
+                        name:
+                          type: string
+                          description: 展示名，用于选择器。
         "405":
           $ref: "#/components/responses/MethodNotAllowed"
 
@@ -2443,12 +2481,8 @@ paths:
       description: |
         点系统通知、右键「打开软件」、点工作状态气泡都调它（`notify.ts` 的 `jumpToSession`、桌面 helper 的菜单首项）。
 
-        Windows 上**不自己调窗口 API**：宿主是后台进程，`SetForegroundWindow` 会被前台锁拒绝——
-        调用返回成功、窗口纹丝不动。这里改为**重新拉起宿主自己**（`process.execPath`）：第二个实例
-        拿不到单实例锁就退出，把 `second-instance` 交给主实例去 `restore() + show() + focus()`。
-
-        不用系统协议（如 `dsh://open`）：协议归属由注册表决定，内嵌 dsh 运行时的宿主会被投给真正
-        注册了该协议的应用——点了自己的「打开软件」却弹出别人的窗口。
+        默认重新启动当前宿主，由单实例锁把请求交给现有窗口。显式填写宿主注册的
+        `revealScheme` 后，系统 shell 打开 `<revealScheme>://open` 并唤起该宿主。
 
         非桌面宿主（`dsh web` / 独立模式）不做任何事，回 `revealed:false` 仍是 `200`——
         这是结论不是协议错误（与 `POST /pet-display` 同一口径）。

@@ -116,7 +116,7 @@ Object.assign(PetSprite.prototype, {
       return;
     }
     if (leaf.action === 'open-site') {
-      // 桌面形态叫回宿主主窗口（宿主重新拉起自己，见 host/reveal.ts）；其余形态交给系统默认浏览器打开已鉴权地址。
+      // 窗口唤起沿用已鉴权的宿主入口。
       if (S.chooseOpenAction(OPEN_TARGET) === 'reveal') void S.revealHost(BASE);
       else if (window.petBridge) window.petBridge.openDshSite(ORIGIN);
       return;

@@ -11,15 +11,15 @@ dsh-pet 的宿主半侧向 DSH 自己的 Web 服务注册了**一条前缀路由
 
 ## 一、读状态
 
-| 接口                            | 功能                                                                                                       |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `GET /dsh-pet-7340/state`       | **轮询唯一数据源**：所有状态位都在这里；带 `?since=&timeout=` 可长轮询                                     |
-| `GET /dsh-pet-7340/config`      | 读合并后的成品配置（内置默认 + 用户层，字段已填满）                                                        |
-| `GET /dsh-pet-7340/config/defaults` | 读**内置默认**配置（不合并用户层）：包内 `assets/config.jsonc` 的解析结果，设置页按卡片「恢复默认」的取值来源 |
-| `GET /dsh-pet-7340/config/meta` | 配置文件路径、日志文件路径、各类数据落盘位置、卸载该用哪个 profile                                         |
-| `GET /dsh-pet-7340/models`      | 可用服务商与模型清单（与 DSH 自己的模型选择器同源）                                                        |
-| `GET /dsh-pet-7340/chat?pet=`   | 读某只桌宠最近的对话记忆窗口；带 `?rounds=` 可指定本次读取的轮数（0–200，不传用配置的 `chatMemoryRounds`） |
-| `GET /dsh-pet-7340/pose?pet=`   | 读**桌面端**宠物的实况（位置 + 朝向）；网页端用客户端服务 `petApi7340`，不走这条路                         |
+| 接口 | 功能 |
+| --- | --- |
+| `GET /dsh-pet-7340/state` | **轮询唯一数据源**：所有状态位都在这里，支持长轮询 |
+| `GET /dsh-pet-7340/config` | 读合并后的成品配置（内置默认 + 用户层） |
+| `GET /dsh-pet-7340/config/defaults` | 读**内置默认**配置（不合并用户层） |
+| `GET /dsh-pet-7340/config/meta` | 配置、日志与各类数据的落盘位置 |
+| `GET /dsh-pet-7340/models` | 可用服务商与模型清单（与 DSH 模型选择器同源） |
+| `GET /dsh-pet-7340/chat?pet=` | 读某只桌宠最近的对话记忆窗口 |
+| `GET /dsh-pet-7340/pose?pet=` | 读**桌面端**宠物的实况（位置 + 朝向） |
 
 ## 二、占用锁
 
@@ -53,6 +53,7 @@ dsh-pet 的宿主半侧向 DSH 自己的 Web 服务注册了**一条前缀路由
 | `GET /dsh-pet-7340/chat/memory`        | 列出**已删宠物**残留的对话历史（宠物删了但历史还在，`GET /chat` 读不到）；只给条数与最后时间                                                                                                                                                             |
 | `DELETE /dsh-pet-7340/chat/memory`     | 一次清空这些残留历史                                                                                                                                                                                                                                     |
 | `GET /dsh-pet-7340/memory/providers`   | 记忆实现目录：`{ providers: [{ id, name }] }`，即配置项 `main.memoryProvider` 的取值来源；内置 `native` 恒在首位，其余按注册顺序追加                                                                                                                     |
+| `GET /dsh-pet-7340/balance/providers`  | 余额服务商目录（配置项 `main.balanceProvider` 的取值来源） |
 | `POST /dsh-pet-7340/balance`           | 立即刷新一次余额（可见效果同样是弹气泡 + 档位动画）；带 `?pet=`（需 `surface=`）时只让这只弹，不带则所有开启余额的宠物都弹 |
 | `POST /dsh-pet-7340/environment`       | **查环境**：城市 + 天气；带 `?pet=`（需 `surface=`）时写进 `sections.env`，`?fresh=1` 跳过缓存 |
 | `POST /dsh-pet-7340/page-visible`      | 渲染端上报「DSH 页面是否被看见」（**内部通道**，第三方不用调）：`{"pageId":"…","sequence":1,"visible":true\|false}`。没有页面在 60 秒内上报可见时，暂停 `display=web` 的自动碎碎念与梦话 |
@@ -71,37 +72,37 @@ New requests carry an optional `id` for concurrent turn association. Existing re
 
 ## 四、让它做动作
 
-| 接口                                      | 功能                                                                                                                                                                           |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `POST /dsh-pet-7340/anim?pet=`            | **点播动画**（需锁）：播池内名字（同右键「动作」菜单）或第三方自带的 `url`；`facing` 可选指定朝向（`left`/`right`，不传则不动朝向）；回 `playbackId`                           |
-| `GET /dsh-pet-7340/playback/{id}`         | **播放回执**：查那次点播的真实状态；带 `?wait=&timeout=` 可挂起等待                                                                                                            |
-| `POST /dsh-pet-7340/playback/{id}/report` | 渲染端上报播放状态（**内部通道**，第三方不用调）                                                                                                                               |
-| `POST /dsh-pet-7340/pose/report?pet=`     | 桌面渲染端上报实况（**内部通道**，第三方不用调）                                                                                                                               |
-| `POST /dsh-pet-7340/position?pet=`        | **位置控制**（需锁）：挪到归一化坐标，`mode` = 直接/弹簧/直线；不碰动画。额外回**夹取后**的 `x`/`y`                                                                            |
-| `POST /dsh-pet-7340/throw?pet=`           | **原生抛掷**（需锁）：给桌宠一个初速度让它飞出去（`angle` 度、`power` 倍率）                                                                                                   |
-| `POST /dsh-pet-7340/sleep?pet=`           | **让它睡下**：从 `animations.sleep` 里挑一整套（开始/循环/起来）写进 `pets.<id>.sleep`；睡着期间自动来源与手动触发一律拒绝（持锁时让路）；没配睡觉动画回 `no-sleep-animations` |
-| `POST /dsh-pet-7340/wake?pet=`            | **叫醒**：播「起来」后回随机链；本来没睡也回 ok（幂等）                                                                                                                        |
-| `POST /dsh-pet-7340/focus-session`        | **跳会话**：让页面切到指定会话；桌面端点会话气泡走这条                                                                                                                          |
-| `POST /dsh-pet-7340/reveal`               | **把 DSH 窗口叫回前台**（**内部通道**，第三方不用调）：点系统通知、右键「打开软件」、点工作状态气泡都走它；宿主重新拉起自己（`process.execPath`），靠单实例锁唤回窗口；回 `revealed`，非桌面宿主与 spawn 失败都是结论不是错误 |
+| 接口 | 功能 |
+| --- | --- |
+| `POST /dsh-pet-7340/anim?pet=` | **点播动画**（需锁） |
+| `GET /dsh-pet-7340/playback/{id}` | **播放回执**：查那次点播的真实状态 |
+| `POST /dsh-pet-7340/playback/{id}/report` | 渲染端上报播放状态（**内部通道**） |
+| `POST /dsh-pet-7340/pose/report?pet=` | 桌面渲染端上报实况（**内部通道**） |
+| `POST /dsh-pet-7340/position?pet=` | **位置控制**（需锁，不碰动画） |
+| `POST /dsh-pet-7340/throw?pet=` | **原生抛掷**（需锁） |
+| `POST /dsh-pet-7340/sleep?pet=` | **让它睡下**（睡着期间拒绝打扰） |
+| `POST /dsh-pet-7340/wake?pet=` | **叫醒**（幂等） |
+| `POST /dsh-pet-7340/focus-session` | **跳会话**：让页面切到指定会话 |
+| `POST /dsh-pet-7340/reveal` | **把 DSH 窗口叫回前台**（**内部通道**） |
 
 ## 五、改配置与重载
 
-| 接口                             | 功能                                                                                                                   |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `PUT /dsh-pet-7340/config`       | 保存用户层配置（白名单重建，用户手写的精调字段会保留）                                                                 |
-| `POST /dsh-pet-7340/config`      | 用内置默认整份覆盖用户配置，即「恢复默认」                                                                             |
-| `POST /dsh-pet-7340/pet-display` | **改单只宠物的显示位置**（`web` / `desktop` / `both` / `none`），只传 `{ id, display }`                                |
-| `POST /dsh-pet-7340/pet-config`  | **按种类写回全部实例**（`{ entry, pets }`，`entry` = `pet/<名>-config.json` 的前缀）；白名单重建，顶层动画池与人设保留 |
-| `POST /dsh-pet-7340/reload`      | 重载桌面端（重启桌面宠物进程，按最新配置重建窗口）                                                                     |
+| 接口 | 功能 |
+| --- | --- |
+| `PUT /dsh-pet-7340/config` | 保存用户层配置（白名单重建，手写的精调字段保留） |
+| `POST /dsh-pet-7340/config` | 用内置默认整份覆盖，即「恢复默认」 |
+| `POST /dsh-pet-7340/pet-display` | **改单只宠物的显示位置** |
+| `POST /dsh-pet-7340/pet-config` | **按种类写回全部实例**（白名单重建） |
+| `POST /dsh-pet-7340/reload` | 重载桌面端（按最新配置重建窗口） |
 
 ## 六、第三方菜单项
 
-| 接口                                         | 功能                                                                                                                                               |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /dsh-pet-7340/menu/item`               | **注册菜单项**（该 `owner` 的菜单项整体覆盖）：`{ owner, labels: ["弹弓","钓鱼"], target?: "web"\|"desktop"\|"both" }`，`target` 不写 = 两端都显示 |
-| `DELETE /dsh-pet-7340/menu/item?owner=`      | **清除菜单项**（该 `owner` 的全部项，幂等）：回 `{ ok: true, removed: 2 }`                                                                         |
-| `GET /dsh-pet-7340/menu/events?owner=&wait=` | **查询触发**（读取即清空，`wait` = 长轮询毫秒数）：回 `{ 弹弓: "main", 钓鱼: null }`                                                               |
-| `POST /dsh-pet-7340/menu/click`              | 渲染端上报点击（**内部通道**，第三方不用调）                                                                                                       |
+| 接口 | 功能 |
+| --- | --- |
+| `POST /dsh-pet-7340/menu/item` | **注册菜单项**（该 `owner` 的项整体覆盖） |
+| `DELETE /dsh-pet-7340/menu/item?owner=` | **清除菜单项**（幂等） |
+| `GET /dsh-pet-7340/menu/events?owner=&wait=` | **查询触发**（读取即清空，可长轮询） |
+| `POST /dsh-pet-7340/menu/click` | 渲染端上报点击（**内部通道**） |
 
 第三方菜单项统一收在右键菜单的**「更多」**下。`label` 在全部第三方项里唯一时直接平铺
 （`更多 / 弹弓`）；`label` 重名时，每个 `owner` 在「更多」下各占一个子菜单（`更多 / owner / label`），
@@ -121,28 +122,28 @@ New requests carry an optional `id` for concurrent turn association. Existing re
 
 ## 八、工作状态（外部写入）
 
-| 接口                               | 功能                                                                 |
-| ---------------------------------- | -------------------------------------------------------------------- |
-| `POST /dsh-pet-7340/work-status`   | **外部写入工作状态**：`{ state, task? }`，固定外部槽，最后写入者生效 |
-| `DELETE /dsh-pet-7340/work-status` | **清空外部槽**回空闲（幂等，204）                                    |
+| 接口 | 功能 |
+| --- | --- |
+| `POST /dsh-pet-7340/work-status` | **外部写入工作状态**（最后写入者生效） |
+| `DELETE /dsh-pet-7340/work-status` | **清空外部槽**回空闲（幂等） |
 
 ## 九、语音
 
-| 接口                                     | 功能                                                                                                                             |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /dsh-pet-7340/voice/speak`         | 合成并返回音频：`{ text, voice?, rate? }`；`voice` 是 `provider/音色` 限定 id，缺省用配置；命中缓存不再合成，队列最多排 3 个    |
-| `POST /dsh-pet-7340/voice/hear`          | 识别音频回文字：`{ audio, provider? }`，16kHz/单声道/PCM16 WAV 的 base64，解码后上限 7 MiB；`provider` 缺省用配置 `speechProvider` |
-| `GET /dsh-pet-7340/voice/voices`         | 音色目录：按 provider 分组，音色 `id` 是 `provider/音色` 限定形态；前端拿它渲染选择器，不要硬编码 id                            |
-| `GET /dsh-pet-7340/voice/hear-providers` | 识别实现目录：`{ providers: [{ id, name }] }`，即 `/voice/hear` 的 `provider` 取值来源                                            |
+| 接口 | 功能 |
+| --- | --- |
+| `POST /dsh-pet-7340/voice/speak` | 合成并返回音频（命中缓存不再合成） |
+| `POST /dsh-pet-7340/voice/hear` | 识别音频回文字 |
+| `GET /dsh-pet-7340/voice/voices` | 音色目录（按 provider 分组） |
+| `GET /dsh-pet-7340/voice/hear-providers` | 识别实现目录 |
 
 ## 十、待办事项
 
-| 接口                              | 功能                                                         |
-| --------------------------------- | ------------------------------------------------------------ |
-| `GET /dsh-pet-7340/todos`         | 读取待办清单（未完成在前、到期越近越靠前，无期限垫底）       |
-| `POST /dsh-pet-7340/todos`        | 新建一条：`{ text, dueAt? }`，`dueAt` 为 epoch 毫秒或 `null` |
-| `PATCH /dsh-pet-7340/todos/{id}`  | 修改一条：`{ text?, dueAt?, done? }` 至少给一个              |
-| `DELETE /dsh-pet-7340/todos/{id}` | 删除一条（幂等，回 `removed` 条数）                          |
+| 接口 | 功能 |
+| --- | --- |
+| `GET /dsh-pet-7340/todos` | 读取待办清单（未完成在前） |
+| `POST /dsh-pet-7340/todos` | 新建一条 |
+| `PATCH /dsh-pet-7340/todos/{id}` | 修改一条（至少给一个字段） |
+| `DELETE /dsh-pet-7340/todos/{id}` | 删除一条（幂等） |
 
 待办 `id` 是创建时分配并持久化的不透明标识；调用方原样保存和回传，不从中推导时间或顺序。重载后已有标识保持原值，新建标识不依赖系统时钟或存储实例。
 
@@ -177,13 +178,14 @@ New requests carry an optional `id` for concurrent turn association. Existing re
 不启动 DSH 时，同一份 `/dsh-pet-7340` 契约由本机服务提供，另外多出三个**挂在服务根上**的端点
 （**不在 `/dsh-pet-7340` 前缀下**）：
 
-| 接口                   | 功能                                                                                    |
-| ---------------------- | --------------------------------------------------------------------------------------- |
-| `GET /`、`GET /health` | 服务与插件信息：名称、插件根与版本、监听端口、已运行秒数                                |
-| `POST /shutdown`       | 优雅停机：释放插件注册的 effect（停止桌面助手、清掉周期定时器）后关闭服务，进程退出码 0 |
+| 接口 | 功能 |
+| --- | --- |
+| `GET /`、`GET /health` | 服务与插件信息 |
+| `POST /shutdown` | 优雅停机 |
 
-`/dsh-pet-7340` 下的端点形状不变，但三个依赖 DSH 的接口**明确降级**（结构化失败，不假装成功）：
-`POST /whisper`、`POST /chat` 回 `reason: 'provider-missing'`，`POST /balance` 回 `reason: 'unsupported'`。
+`/dsh-pet-7340` 下的端点形状不变，依赖 DSH 会话与账号的接口**明确降级**（结构化失败，不假装成功）：
+`POST /whisper`、`POST /chat` 回 `reason: 'provider-missing'`；`POST /balance` 按配置
+`main.balanceProvider` 查（空则跟随对话服务商），不可用时说明原因。
 
 ## 相关
 

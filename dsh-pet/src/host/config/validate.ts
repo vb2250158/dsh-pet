@@ -15,6 +15,12 @@ const ACTIVITY_SLOTS = 5;
 /** 天气城市覆盖的最大长度：再长不可能是个地名。 */
 const ENVIRONMENT_CITY_MAX_LENGTH = 32;
 
+/** 服务商 id 的最大长度：注册要求小写 kebab-case，再长不可能是一个 id。 */
+const PROVIDER_ID_MAX_LENGTH = 64;
+
+/** 唤起协议名：只认 `scheme` 本身，不接受整条 URL——这个配置项不能变成「打开任意 URL」的开关。 */
+const REVEAL_SCHEME_PATTERN = /^[a-z][a-z0-9+.-]{0,31}$/;
+
 /** 动画名池校验：数组里每项都得是非空字符串；空数组合法（= 该功能关闭）。 */
 function animNamePoolValid(value: unknown): boolean {
   return Array.isArray(value) && value.every((name) => typeof name === 'string' && name.length > 0);
@@ -242,6 +248,10 @@ export function topFieldValid(key: string, value: unknown): boolean {
     case 'speechProvider':
       // 识别实现 id；只验形态，存在性由 hear 解析时判——配置校验拿不到运行时注册表
       return typeof value === 'string' && value.trim().length > 0;
+    case 'balanceProvider':
+      // 余额服务商 id；空串合法（= 跟随当前对话用的服务商），所以不判非空。
+      // 只验形态与长度，存在性由余额查询解析时判——配置校验拿不到运行时注册表
+      return typeof value === 'string' && value.trim() === value && value.length <= PROVIDER_ID_MAX_LENGTH;
     case 'memory':
       // 长期记忆段：整段校验，形状不对就整段回默认（不逐子键补）
       return memoryValid(value);
@@ -249,6 +259,9 @@ export function topFieldValid(key: string, value: unknown): boolean {
       // 天气城市覆盖：空串合法（= 跟随 IP 自动定位），所以不判非空；
       // 只限长度——再长不可能是个地名，而地名能不能查到是上游的事，不该在这里预判
       return typeof value === 'string' && value.trim().length <= ENVIRONMENT_CITY_MAX_LENGTH;
+    case 'revealScheme':
+      // 空串沿用当前宿主，非空值为应用注册的协议名。
+      return typeof value === 'string' && (value === '' || REVEAL_SCHEME_PATTERN.test(value));
     case 'chatImageEnabled':
       return typeof value === 'boolean';
     case 'chatAnimationEnabled':

@@ -1,3 +1,9 @@
+# 0.4.12-fork.1
+
+合入余额服务商选择、5 MiB 对话图片及天气风级解析。开启独立模式时，已鉴权的状态读取使用与宿主一致的校验。桌面唤起默认由当前宿主处理，也可以显式填写其注册的协议名。
+
+Integrates balance-provider selection, 5 MiB chat images, and wind-category parsing. Authenticated standalone state reads use the shared host checks. Desktop reveal defaults to the current host and accepts an explicitly configured protocol.
+
 # 0.4.10-fork.1
 
 Integrates six upstream commits. Automatic chatter and sleep talk pause for Web-only pets when every DSH page is hidden, and each page reports its own state. Pet settings keep the same kind selected after deleting an instance. Windows helper configuration, skins, browser navigation and stored conversations remain readable. Linux standalone packaging is carried in source.

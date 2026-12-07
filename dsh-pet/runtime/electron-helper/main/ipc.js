@@ -199,8 +199,8 @@ function registerIpc({ ipcMain, petWindows, shell, openTarget, petRoute, siteOri
     openInDefaultBrowser(target);
   };
 
-  // 去向由宿主形态决定：桌面形态的唤窗口不经主进程（渲染端直接 POST /reveal，见 host/reveal.ts），
-  // 这里只剩「打开站点」——系统默认浏览器打开已鉴权地址。
+  // 去向由宿主形态决定：desktop 把主窗口叫回前台，比 spawn 宿主 exe 干净；site 则是原行为：
+  // 系统默认浏览器打开站点。
   ipcMain.on('pet:open-site', (event, payload) => {
     const owner = BrowserWindow.fromWebContents(event.sender);
     if (!owner || owner.isDestroyed() || ![...petWindows.state.windows.values()].includes(owner)) return;

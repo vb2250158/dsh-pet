@@ -57,6 +57,7 @@ before(async () => {
     routes,
     logger: silent,
     port: 0,
+    security,
     // 与 CLI 同一个运维信息形状（这条断言顺带钉住 CLI 用的字段名）
     status: () => ({ name: 'dsh-pet-standalone', plugin: { root: packageRoot } }),
   });
@@ -82,7 +83,7 @@ after(async () => {
 
 /** 取一条插件路由的响应 */
 async function get(path: string): Promise<{ status: number; text: string; json: () => unknown }> {
-  const response = await fetch(`${base}${path}`);
+  const response = await fetch(`${base}${path}`, { headers: { 'X-DSH-Pet-Token': security.token } });
   const text = await response.text();
   return { status: response.status, text, json: () => JSON.parse(text) as unknown };
 }
@@ -96,7 +97,7 @@ test('real plugin chat routes cannot bypass the standalone capability using enco
   });
   try {
     const prefix = `http://127.0.0.1:${protectedServer.port}/dsh-pet-7340/`;
-    for (const name of ['chat', '%63hat', 'ch%61t', 'todos', '%74odos/todo-1', 'voice/voices', 'attachment']) {
+    for (const name of ['state', '%73tate', 'assistant-entry', 'chat', '%63hat', 'ch%61t', 'todos', '%74odos/todo-1', 'voice/voices', 'attachment']) {
       const response = await fetch(prefix + name + '?pet=main');
       assert.equal(response.status, 403);
       await response.text();
@@ -125,7 +126,7 @@ test('config pet IDs: duplicate IDs return 200 + bad-request without creating a 
   for (const id of ['main', ' main ']) {
     const response = await fetch(`${base}/dsh-pet-7340/config`, {
       method: 'PUT',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'X-DSH-Pet-Token': security.token },
       body: JSON.stringify({ pets: [pet, { ...pet, id, name: 'second' }] }),
     });
     assert.equal(response.status, 200);
@@ -221,7 +222,7 @@ describe('独立服务自己的端点', () => {
   });
 
   test('/shutdown 在没有收尾回调时也只回 200，不影响服务继续工作', async () => {
-    const response = await fetch(`${base}/shutdown`, { method: 'POST' });
+    const response = await fetch(`${base}/shutdown`, { method: 'POST', headers: { 'X-DSH-Pet-Token': security.token } });
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { ok: true, stopping: true });
     assert.equal((await get('/dsh-pet-7340/state')).status, 200, '测试里没人真的停机：服务应继续可用');
