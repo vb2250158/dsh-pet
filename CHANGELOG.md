@@ -1,3 +1,9 @@
+# 0.4.13-fork.1
+
+合入 Windows 桌宠 helper 优雅退出与托盘回收。退出请求仅向本机 helper 发送，保留 DSH alpha.4 支持及原有 Electron 沙箱许可。
+
+Integrates the Windows pet helper's graceful shutdown and tray cleanup. Quit requests stay on the local helper. DSH alpha.4 support and the explicit Electron sandbox opt-in remain in effect.
+
 # 0.4.12-fork.2
 
 声明支持当前 Windows 源码 Web 的 DSH 0.2.3-alpha.4 和 Cordis 4.2.0-alpha.3。保留旧宿主版本声明、桌宠资源和原有数据格式。
