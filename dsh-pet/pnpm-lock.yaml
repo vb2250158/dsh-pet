@@ -19,7 +19,7 @@ importers:
         specifier: 0.135.0
         version: 0.135.0(zod@4.6.7)
       '@deepseek-ai/dsh-client-ui-slots':
-        specifier: ^0.2.0-rc.1 || 0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.2-alpha.2 || 0.2.2-alpha.3 || 0.2.2-rc.1 || 0.2.2-rc.5 || 0.2.3-alpha.2 || 0.2.3-alpha.3
+        specifier: ^0.2.0-rc.1 || 0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.2-alpha.2 || 0.2.2-alpha.3 || 0.2.2-rc.1 || 0.2.2-rc.5 || 0.2.3-alpha.2 || 0.2.3-alpha.3 || 0.2.3-alpha.4
         version: 0.2.3-alpha.3(@deepseek-ai/cordis@4.1.0)
       '@electron-internal/extract-zip':
         specifier: ^1.0.5

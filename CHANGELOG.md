@@ -1,3 +1,9 @@
+# 0.4.12-fork.2
+
+声明支持当前 Windows 源码 Web 的 DSH 0.2.3-alpha.4 和 Cordis 4.2.0-alpha.3。保留旧宿主版本声明、桌宠资源和原有数据格式。
+
+Declare DSH 0.2.3-alpha.4 and Cordis 4.2.0-alpha.3 for the current Windows source Web. Keep earlier host declarations, pet assets, and stored data formats.
+
 # 0.4.12-fork.1
 
 合入余额服务商选择、5 MiB 对话图片及天气风级解析。开启独立模式时，已鉴权的状态读取使用与宿主一致的校验。桌面唤起默认由当前宿主处理，也可以显式填写其注册的协议名。

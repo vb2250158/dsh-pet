@@ -2,8 +2,9 @@
   "schemaVersion": 1,
   "support": "Current maintained Windows source Web and Pet helper only",
   "core": {
-    "version": "0.2.3-alpha.3",
-    "commit": "0253d4c0c893c090a8efbb008c078923de13c12b"
+    "version": "0.2.3-alpha.4",
+    "commit": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8",
+    "source": "Official upstream revision in the staged Windows maintainer merge"
   },
   "runtime": {
     "os": "Windows",
@@ -13,13 +14,14 @@
     "pnpm": "11.28.5"
   },
   "candidate": {
-    "pluginVersion": "0.4.12-fork.1",
+    "pluginVersion": "0.4.12-fork.2",
     "upstreamCommit": "390336115622748b64d8058f1f4c6039c2f2ef44",
-    "status": "Windows Node 24.22.3 source regression, Host and Client build, and OpenAPI checks passed. Combined-profile Web and native desktop acceptance pending.",
+    "status": "Windows Node 24.22.3 source regressions, Host and Client build, OpenAPI and current Core peer checks passed. Combined-profile Web and native desktop acceptance pending.",
     "integration": "Provider balance preference, chat size and weather updates, plus Windows reveal and standalone authorization coverage.",
     "coreCandidate": {
-      "version": "0.2.3-alpha.3",
-      "status": "Current maintained combined-profile acceptance pending"
+      "version": "0.2.3-alpha.4",
+      "status": "Validated the declared peers against the staged Windows Core; combined-profile acceptance pending.",
+      "mergeBaseCommit": "ed2a65aeff03af8912739cfb393e02f67f3f1ac9"
     }
   },
   "packagingCandidate": {
