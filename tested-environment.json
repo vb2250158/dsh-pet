@@ -13,10 +13,10 @@
     "pnpm": "11.28.5"
   },
   "candidate": {
-    "pluginVersion": "0.4.10-fork.1",
-    "upstreamCommit": "54f50881a89d2d060b9314374f5cdc48321187fa",
-    "status": "Windows Node 24.22.3 focused tests, plugin and helper build, typecheck, lint and OpenAPI verified. Combined-profile Web and native desktop acceptance pending.",
-    "integration": "Six upstream commits; tab visibility is isolated per page and Windows release automation remains in scope.",
+    "pluginVersion": "0.4.12-fork.1",
+    "upstreamCommit": "390336115622748b64d8058f1f4c6039c2f2ef44",
+    "status": "Windows Node 24.22.3 source regression, Host and Client build, and OpenAPI checks passed. Combined-profile Web and native desktop acceptance pending.",
+    "integration": "Provider balance preference, chat size and weather updates, plus Windows reveal and standalone authorization coverage.",
     "coreCandidate": {
       "version": "0.2.3-alpha.3",
       "status": "Current maintained combined-profile acceptance pending"
