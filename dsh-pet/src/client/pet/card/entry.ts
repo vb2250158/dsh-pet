@@ -22,6 +22,7 @@ import { bindOpenChat } from './open-chat.ts';
 import { registerPetChatHandle } from './registry.ts';
 import {
   applyMenuConfig,
+  balanceProvidersBranch,
   buildMemeBranch,
   buildMenuTree,
   buildMoreBranch,
@@ -32,6 +33,7 @@ import {
   type MenuNode,
 } from '../../../shared/menu.ts';
 import { ROUTE_PATH } from '../../../shared/constants.ts';
+import { fetchBalanceProviders } from '../../../shared/state.ts';
 import { TOOLTIP_GAP_RATIO, tooltipPlacement } from '../../../shared/tooltip.ts';
 import type { MenuMoreItem } from '../../../shared/menu.ts';
 import type { CardLive } from './live.ts';
@@ -107,6 +109,8 @@ export function createCardEntry(rt: CardEntryRuntime) {
     // 右键菜单与对话弹窗当前的句柄，卸载或重开前清理。对话弹窗还要按住说话遥控开录/收尾。
     const menuRef = useRef<{ close: () => void } | null>(null);
     const chatRef = useRef<ChatDialogMount | null>(null);
+    // 打开菜单前要拉一次余额服务商目录：这期间再按右键不叠开第二个菜单。
+    const menuRequest = useRef<symbol | null>(null);
 
     /** 把提示框摆到光标右下，放不下时翻边并夹回视口。
      *  直接写 DOM style：每次鼠标移动都走 React 状态会让整个 PetCard 重渲染。
@@ -128,6 +132,7 @@ export function createCardEntry(rt: CardEntryRuntime) {
     // 卸载时关闭可能开着的右键菜单与对话弹窗。
     useEffect(
       () => () => {
+        menuRequest.current = null;
         if (menuRef.current) {
           menuRef.current.close();
           menuRef.current = null;
@@ -338,60 +343,78 @@ export function createCardEntry(rt: CardEntryRuntime) {
     live.current.placeTip = placeTip;
     live.current.tipOn = () => card.state.tipOn;
 
-    /** 打开右键菜单。 */
+    /** 打开右键菜单：先取余额服务商目录（「查询列表」子菜单需要它），再按默认结构挂载。 */
+    const openMenu = async (clientX: number, clientY: number): Promise<void> => {
+      if (menuRequest.current !== null) return;
+      const request = Symbol();
+      menuRequest.current = request;
+      try {
+        const providers = await fetchBalanceProviders(ROUTE_PATH + '/balance/providers');
+        if (menuRequest.current !== request || drag.isActive() || drag.justDragged()) return;
+        // 工具项与动作树；「查看余额」无条件显示，手动请求不受开关限制。
+        // 第三方菜单项统一收在「更多」下：label 唯一的平铺，重名的按 owner 分子菜单（见 buildMoreBranch）。
+        const more = buildMoreBranch(menuItemsRef.current);
+        // 「配图」：按配置里的清单分成「纳入对话的配图 / 其他」，点一张就用它说一句。
+        // 没有可用图时返回 null，整项不出现（不占一个点开是空的菜单）。
+        // 缩略图靠 /pic/memes/<素材根>/<名称>.png：素材根就是拍平时写入的条目 key。
+        const pic = cfgRef.current;
+        const memes = buildMemeBranch(pic, (name) => memeThumbUrl(ROUTE_PATH, pic.assetRoot, name));
+        const balanceList = providers ? balanceProvidersBranch(providers) : null;
+        // 睡觉/起来是同一个入口的两种文案：睡着时点它等于叫醒（与「点击宠物」同义）。
+        // 该条目没配 animations.sleep 就整项不出现——与配置注释「不写 = 没有睡觉功能」一致。
+        const asleep = live.current.flow?.sleeping() ?? false;
+        const canSleep = (cfgRef.current.animations.sleep ?? []).length > 0;
+        const sleepItem: MenuNode = asleep
+          ? { label: '起来', action: 'wake', hint: SLEEP_HOTKEY_HINT }
+          : { label: '睡觉', action: 'sleep', hint: SLEEP_HOTKEY_HINT };
+        // 顺序与桌面端同一排法：余额 / 查询列表 / 待办 / 碎碎念 / 对话 / 配图 / 睡觉 → 动作树 → 显示位置 / 回到初始位置。
+        // 桌面专属的两项（打开软件、重载配置）在网页端没有对应动作，不出现。
+        const tools: MenuNode[] = [
+          { label: MENU_LABELS['show-balance'], action: 'show-balance' },
+          ...(balanceList ? [balanceList] : []),
+          { label: MENU_LABELS['show-environment'], action: 'show-environment' },
+          { label: MENU_LABELS.todo, action: 'todo', hint: TODO_HOTKEY_HINT },
+          { label: MENU_LABELS.whisper, action: 'whisper' },
+          { label: hasAssistantEntry() ? '开始聊天' : MENU_LABELS.chat, action: 'chat', hint: CHAT_HOTKEY_HINT },
+          ...(memes ? [memes] : []),
+          ...(canSleep ? [sleepItem] : []),
+        ];
+        const tail: MenuNode[] = [
+          // 显示位置子菜单与桌面端同一份；改成不含 web 的值后本宠物会从页面消失。
+          displayMenuBranch(),
+          { label: MENU_LABELS.home, action: 'home' },
+        ];
+        // 条目级 menu 决定一级显示哪些项、什么顺序；没配（或空数组）时原样返回，默认菜单不变。
+        const tree = applyMenuConfig(
+          [...tools, ...buildMenuTree(cfgRef.current.animations), ...tail, ...(more ? [more] : [])],
+          cfgRef.current.menu,
+        );
+        if (!tree.length) return;
+        motion.flight.stop(); // 菜单弹出前停住飞行中的宠物。
+        motion.stopMove(); // 菜单悬停期间宠物不漫游。
+        if (menuRef.current) menuRef.current.close();
+        menuRef.current = mountContextMenu({
+          tree,
+          x: clientX,
+          y: clientY,
+          onAction: runMenuAction,
+          // 菜单被点外或 Esc 关闭时置空句柄，避免残留引用。
+          onClose: () => {
+            if (menuRef.current) menuRef.current = null;
+          },
+        });
+      } finally {
+        if (menuRequest.current === request) menuRequest.current = null;
+      }
+    };
+
+    /** 右键入口：同步拦住浏览器菜单，再异步打开（打开前要拉一次余额服务商目录）。 */
     const handleContextMenu = (e: ReactNS.MouseEvent<HTMLDivElement>): void => {
-      // 工具项与动作树；「查看余额」无条件显示，手动请求不受开关限制。
-      // 第三方菜单项统一收在「更多」下：label 唯一的平铺，重名的按 owner 分子菜单（见 buildMoreBranch）。
-      const more = buildMoreBranch(menuItemsRef.current);
-      // 「配图」：按配置里的清单分成「纳入对话的配图 / 其他」，点一张就用它说一句。
-      // 没有可用图时返回 null，整项不出现（不占一个点开是空的菜单）。
-      // 缩略图靠 /pic/memes/<素材根>/<名称>.png：素材根就是拍平时写入的条目 key。
-      const pic = cfgRef.current;
-      const memes = buildMemeBranch(pic, (name) => memeThumbUrl(ROUTE_PATH, pic.assetRoot, name));
-      // 睡觉/起来是同一个入口的两种文案：睡着时点它等于叫醒（与「点击宠物」同义）。
-      // 该条目没配 animations.sleep 就整项不出现——与配置注释「不写 = 没有睡觉功能」一致。
-      const asleep = live.current.flow?.sleeping() ?? false;
-      const canSleep = (cfgRef.current.animations.sleep ?? []).length > 0;
-      const sleepItem: MenuNode = asleep
-        ? { label: '起来', action: 'wake', hint: SLEEP_HOTKEY_HINT }
-        : { label: '睡觉', action: 'sleep', hint: SLEEP_HOTKEY_HINT };
-      // 顺序与桌面端同一排法：余额 / 待办 / 碎碎念 / 对话 / 配图 / 睡觉 → 动作树 → 显示位置 / 回到初始位置。
-      // 桌面专属的两项（打开软件、重载配置）在网页端没有对应动作，不出现。
-      const tools: MenuNode[] = [
-        { label: MENU_LABELS['show-balance'], action: 'show-balance' },
-        { label: MENU_LABELS['show-environment'], action: 'show-environment' },
-        { label: MENU_LABELS.todo, action: 'todo', hint: TODO_HOTKEY_HINT },
-        { label: MENU_LABELS.whisper, action: 'whisper' },
-        { label: hasAssistantEntry() ? '开始聊天' : MENU_LABELS.chat, action: 'chat', hint: CHAT_HOTKEY_HINT },
-        ...(memes ? [memes] : []),
-        ...(canSleep ? [sleepItem] : []),
-      ];
-      const tail: MenuNode[] = [
-        // 显示位置子菜单与桌面端同一份；改成不含 web 的值后本宠物会从页面消失。
-        displayMenuBranch(),
-        { label: MENU_LABELS.home, action: 'home' },
-      ];
-      // 条目级 menu 决定一级显示哪些项、什么顺序；没配（或空数组）时原样返回，默认菜单不变。
-      const tree = applyMenuConfig(
-        [...tools, ...buildMenuTree(cfgRef.current.animations), ...tail, ...(more ? [more] : [])],
-        cfgRef.current.menu,
-      );
-      if (!tree.length) return;
       e.preventDefault();
       e.stopPropagation(); // 不触碰 DSH 页面的菜单与右键处理。
       if (drag.isActive() || drag.justDragged()) return;
-      motion.flight.stop(); // 菜单弹出前停住飞行中的宠物。
-      motion.stopMove(); // 菜单悬停期间宠物不漫游。
-      if (menuRef.current) menuRef.current.close();
-      menuRef.current = mountContextMenu({
-        tree,
-        x: e.clientX,
-        y: e.clientY,
-        onAction: runMenuAction,
-        // 菜单被点外或 Esc 关闭时置空句柄，避免残留引用。
-        onClose: () => {
-          if (menuRef.current) menuRef.current = null;
-        },
+      void openMenu(e.clientX, e.clientY).catch((error: unknown) => {
+        console.warn('[dsh-pet] 打开右键菜单异常', error);
       });
     };
 

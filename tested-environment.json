@@ -14,10 +14,10 @@
     "pnpm": "11.28.5"
   },
   "candidate": {
-    "pluginVersion": "0.4.13-fork.1",
-    "upstreamCommit": "4348e07aaf320bbe998d08dd99735b7075ee6727",
-    "status": "Windows Node 24.22.3 source tests and type checks passed. Combined-profile Web and native desktop acceptance pending.",
-    "integration": "Authenticated local helper shutdown and tray cleanup, preserving the explicit Electron sandbox opt-in.",
+    "pluginVersion": "0.4.13-fork.2",
+    "upstreamCommit": "d789e6338bb1373ca94f9e8ac4e699e92373e93e",
+    "status": "Windows Node 24.22.3 source tests, browser settings regressions, type checks and plugin build passed. Combined-profile Web and native desktop acceptance are pending.",
+    "integration": "One-off balance queries support a selected provider in the Web and Windows helper menus. The maintained assistant entry, local helper shutdown and explicit Electron sandbox opt-in are retained.",
     "coreCandidate": {
       "version": "0.2.3-alpha.4",
       "status": "The prior Pet version passed the Windows Core alpha.4 combined-profile test. Acceptance is pending for this Pet version.",

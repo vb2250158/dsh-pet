@@ -34,6 +34,8 @@ const defaults = {
       hapticEnabled: true,
       tiltGravity: false,
       shakeThrow: false,
+      dragSpring: true,
+      flightTilt: true,
     },
     whisperModel: { provider: '', model: '' },
     chatModel: { provider: '', model: '' },
@@ -59,6 +61,8 @@ const customized = {
       ceilingBounce: true,
       petCollision: true,
       hapticEnabled: false,
+      dragSpring: false,
+      flightTilt: false,
     },
   },
 };

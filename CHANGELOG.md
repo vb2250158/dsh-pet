@@ -1,3 +1,9 @@
+# 0.4.13-fork.2
+
+合入桌宠右键菜单的余额服务商查询列表。可临时指定服务商；默认服务商、余额开关及维护版助手入口保持原行为。
+
+Adds the balance-provider submenu to the pet context menu for one-off queries. The default provider, balance toggle and maintained assistant entry retain their existing behavior.
+
 # 0.4.13-fork.1
 
 合入 Windows 桌宠 helper 优雅退出与托盘回收。退出请求仅向本机 helper 发送，保留 DSH alpha.4 支持及原有 Electron 沙箱许可。
