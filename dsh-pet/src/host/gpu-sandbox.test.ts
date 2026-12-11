@@ -57,7 +57,7 @@ function mainBeforeReady(
   const requireFrom =
     (filename: string) =>
     (name: string): object => {
-      if (name === 'electron') return { app };
+      if (name === 'electron') return { app, systemPreferences: { registerDefaults: () => {} } };
       if (name === 'node:fs')
         return {
           writeFileSync: () => {},

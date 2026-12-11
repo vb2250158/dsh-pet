@@ -1,3 +1,9 @@
+# 0.4.13-fork.3
+
+合入桌宠笔记、笔记与待办互链及独立模式数据目录选项。继续使用现有 DSH 数据位置，保留待办标识、请求存储预算和维护版助手入口。
+
+Adds Notes, links between Notes and Todo, and a standalone data directory option. Keeps the existing DSH data location, Todo identities, request storage budget, and maintained assistant entry.
+
 # 0.4.13-fork.2
 
 合入桌宠右键菜单的余额服务商查询列表。可临时指定服务商；默认服务商、余额开关及维护版助手入口保持原行为。

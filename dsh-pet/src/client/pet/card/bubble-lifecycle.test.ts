@@ -37,6 +37,7 @@ function harness() {
     balanceBubble: () => null,
     envBubble: () => null,
     todoBubble: () => null,
+    noteBubble: () => null,
   });
   return () => {
     cursor = 0;

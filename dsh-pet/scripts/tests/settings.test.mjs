@@ -135,7 +135,7 @@ async function open(t, { get = customized, put, post, viewport = { width: 900, h
       json: { providers: [{ id: 'test', name: 'Test', models: [{ id: 'model', name: 'Model' }] }] },
     });
   });
-  await page.goto(`${url}/?lang=${lang}`);
+  await page.goto(`${url}/?lang=${lang}`, { waitUntil: 'domcontentloaded', timeout: 20000 });
   try {
     await page.locator('.dsh-pet-cfg').waitFor();
   } catch (error) {

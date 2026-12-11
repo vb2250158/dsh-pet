@@ -16,6 +16,7 @@ export type InvalidKey =
   | 'invalidChatMemory'
   | 'invalidChatRequestLimit'
   | 'invalidChatImageLimit'
+  | 'invalidNotePanelScale'
   | 'invalidFont';
 
 /** 保存前要校验的全部表单值。 */
@@ -28,6 +29,8 @@ export interface FormValues {
   /** Omitted by older clients; when present it must be a positive safe integer. */
   chatRequestLimitBytes?: number;
   chatImageLimit: number;
+  /** 笔记面板缩放倍率（1 = 标准）。 */
+  notePanelScale: number;
   font: FontConfig;
 }
 
@@ -81,6 +84,7 @@ export function validateForm(values: FormValues): InvalidKey | null {
     return 'invalidChatRequestLimit';
   // 0 = 不限制，合法。
   if (!Number.isFinite(values.chatImageLimit) || values.chatImageLimit < 0) return 'invalidChatImageLimit';
+  if (!Number.isFinite(values.notePanelScale) || values.notePanelScale <= 0) return 'invalidNotePanelScale';
   if (!fontValid(values.font)) return 'invalidFont';
   return null;
 }
