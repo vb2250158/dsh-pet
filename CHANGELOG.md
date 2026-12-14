@@ -1,3 +1,9 @@
+# Unreleased
+
+DSH 0.3.0-rc.2 Web 通过宿主认证读取桌宠状态、显示气泡和上传头像。
+
+DSH 0.3.0-rc.2 Web authenticates Pet state reads, bubbles and avatar uploads through the host.
+
 # 0.4.14-fork.1
 
 - 合入 0.4.14 的宿主依赖范围、桌面打包元数据和运行包检查规则，保留本机已验的 DSH 和 Cordis 预发行版本声明。

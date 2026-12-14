@@ -65,7 +65,7 @@ export function createHttpRoute(deps: PetRouteDeps): { handlePetRoute: HttpRoute
 }
 
 /**
- * 把前缀路由挂到宿主 webServer，随插件卸载自动摘除。
+ * 把前缀路由挂到宿主 webServer，由宿主完成浏览器认证并随插件卸载摘除。
  * @param ctx - 宿主上下文。
  * @param handlePetRoute - 业务处理函数（桌面 Helper 管道复用同一个）。
  */
@@ -75,6 +75,7 @@ export function registerHttpRoute(ctx: HostContext, handlePetRoute: HttpRouteHan
       ctx.webServer.register({
         kind: 'prefix',
         path: ROUTE_SEGMENT,
+        auth: 'required',
         handler: async (req: IncomingMessage, res: ServerResponse) => {
           // 挂起等待（/playback?wait=）期间调用方可能提前断开：据此中止等待，
           // 否则那个等待者要一直留到超时才回收。'close' 在正常应答后也会触发，但那时监听已摘掉。
@@ -82,36 +83,6 @@ export function registerHttpRoute(ctx: HostContext, handlePetRoute: HttpRouteHan
           const onClose = (): void => abort.abort();
           res.on('close', onClose);
           try {
-            const pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
-            const privatePath = decodeURIComponent(pathname).slice(ROUTE_SEGMENT.length);
-            if (
-              [
-                '/state',
-                '/assistant-entry',
-                '/attachment',
-                '/voice/voices',
-                '/voice/speak',
-                '/voice/hear',
-                '/chat',
-                '/chat/memory',
-                '/todos',
-                '/sleep',
-                '/wake',
-                '/pet-avatar',
-                '/focus-session',
-              ].includes(privatePath) ||
-              privatePath.startsWith('/todos/')
-            ) {
-              // 私有对话、图片、语音、待办、头像写入与会话跳转统一要求宿主认证及 Host/Origin 检查。
-              // Standalone mode consumes the same domain handlers through its private bridge.
-              const rejection =
-                typeof ctx.connection.requestRejection === 'function' ? ctx.connection.requestRejection(req) : 401;
-              if (rejection !== undefined) {
-                res.off('close', onClose);
-                sendText(res, rejection, rejection === 401 ? 'unauthorized' : 'forbidden');
-                return;
-              }
-            }
             // PATCH 也带体（待办的部分更新）；GET / DELETE 不读，避免无谓地等一个不会来的结束事件。
             const readsBody = req.method === 'PUT' || req.method === 'POST' || req.method === 'PATCH';
             const body = readsBody ? await readBody(req) : undefined;

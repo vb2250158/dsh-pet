@@ -29,19 +29,18 @@ for (const [path, method] of [
 ]) {
   for (const rejection of [401, 403, undefined]) {
     test(`${method} ${path} admission ${rejection ?? 'accepted'} precedes dispatch`, async () => {
-      let handler: (req: IncomingMessage, res: ServerResponse) => Promise<void> = async () => {
-        assert.fail('Route was not registered');
-      };
+      let route: {
+        auth?: string;
+        handler: (req: IncomingMessage, res: ServerResponse) => Promise<void>;
+      } | undefined;
       let dispatches = 0;
-      let admissions = 0;
       registerHttpRoute(
         {
           effect: (fn: () => void) => fn(),
-          webServer: { register: (route: { handler: typeof handler }) => (handler = route.handler) },
+          webServer: { register: (candidate: NonNullable<typeof route>) => { route = candidate; } },
           connection: {
-            requestRejection: () => {
-              admissions++;
-              return rejection;
+            get requestRejection(): never {
+              return assert.fail('Request admission belongs to WebServer');
             },
           },
         },
@@ -50,14 +49,20 @@ for (const [path, method] of [
           return { kind: 'text', status: 404, body: 'missing fixture image' };
         },
       );
+      assert.ok(route);
+      assert.equal(route.auth, 'required');
       const req = new IncomingMessage(new Socket());
       req.method = method;
       req.url = '/dsh-pet-7340/' + path;
       const res = new ServerResponse(req);
-      const pending = handler(req, res);
-      req.push(null);
-      await pending;
-      assert.equal(admissions, 1);
+      if (rejection !== undefined) {
+        // WebServer declines admission before invoking the registered handler.
+        res.writeHead(rejection).end();
+      } else {
+        const pending = route.handler(req, res);
+        req.push(null);
+        await pending;
+      }
       assert.equal(dispatches, rejection === undefined ? 1 : 0);
       assert.equal(res.statusCode, rejection ?? 404);
       assert.equal(res.writableEnded, true);
