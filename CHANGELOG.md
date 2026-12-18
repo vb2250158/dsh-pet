@@ -4,6 +4,11 @@ DSH 0.3.0-rc.2 Web 通过宿主认证读取桌宠状态、显示气泡和上传�
 
 DSH 0.3.0-rc.2 Web authenticates Pet state reads, bubbles and avatar uploads through the host.
 
+# 0.4.14-fork.3
+
+- 根包和桌宠运行包均允许安装到 DSH 0.3.0-rc.4。
+- Both the Git package and the Pet runtime now accept DSH 0.3.0-rc.4.
+
 # 0.4.14-fork.2
 
 - 根包和桌宠运行包均声明支持 DSH 0.3.0-rc.3，保留原有宿主版本。
