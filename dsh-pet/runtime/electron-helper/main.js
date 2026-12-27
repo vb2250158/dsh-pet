@@ -68,6 +68,7 @@ const { createTray } = require('./main/tray.js');
 const { createWindows } = require('./main/windows.js');
 const { registerIpc } = require('./main/ipc.js');
 const { createForegroundBrowser } = require('./main/foreground-browser.js');
+const { createPositionPicker } = require('./main/position-picker.js');
 const { createDisplaySync } = require('./main/displays.js');
 const { dshHomeDir, resolveUserDataDir } = require('./main/user-data.js');
 
@@ -262,6 +263,13 @@ const petWindows = createWindows({
   topmostLevel,
   taskbarWatchdogEnabled: taskbarWatchdogEnabledFromEnv(process.env.DSH_PET_TASKBAR_WATCHDOG),
 });
+/** 桌面「指定位置」：仅在选点期间存在的透明选点窗。 */
+const positionPicker = createPositionPicker({
+  BrowserWindow,
+  petWindows,
+  helperDir: __dirname,
+  platform: process.platform,
+});
 /** 托盘：显示开关与退出入口。 */
 const tray = createTray({
   app,
@@ -294,6 +302,7 @@ const foregroundBrowser = createForegroundBrowser({ platform: process.platform }
  */
 if (process.env.DSH_PET_IN_PROCESS === '1') {
   globalThis.__dshPetRebuildUi = async () => {
+    positionPicker.cancelActive();
     petWindows.closeAll();
     petWindows.create();
     await tray.refresh();
@@ -359,8 +368,9 @@ app.whenReady().then(() => {
     petRoute: PET_ROUTE,
     siteOrigin: ORIGIN,
     lastActiveBrowserExe: () => foregroundBrowser.lastBrowserExe(),
+    positionPicker,
   });
-  createDisplaySync({ screen, petWindows, dpi });
+  createDisplaySync({ screen, petWindows, dpi, onDisplaysChanged: () => positionPicker.cancelActive() });
 
   // 冒烟自检（默认关闭）：DSH_PET_SMOKE=1 时延时截图到 DSH_PET_SMOKE_OUT 后退出，
   // 用于验证窗口/渲染/动画链路。
@@ -379,6 +389,7 @@ app.whenReady().then(() => {
 // 跳过 before-quit，那里单独销毁）；③ 宿主改 display/保存配置则是先 POST /quit 请本进程自己退。
 app.on('before-quit', () => {
   foregroundBrowser.stop();
+  positionPicker.cancelActive();
   petWindows.stopTaskbarWatchdog();
   destroyTrayIcon();
 });

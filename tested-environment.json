@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "support": "Current maintained Windows source Web and Pet helper only",
   "core": {
-    "version": "0.4.0-alpha.2",
-    "commit": "22f5e5ba5fe4990824a6d5101e75d752763d9ac0",
-    "source": "Official source baseline for the Windows Web compatibility check"
+    "version": "0.4.0-rc.1",
+    "commit": "db46f75ef9f9a46a837cdda0ead8eaf2a75c70cf",
+    "source": "Maintained Windows source target; code artifacts match 9768df1228f36672a46a05c2b2da53fc65a256af"
   },
   "runtime": {
     "os": "Windows",
@@ -14,13 +14,13 @@
     "pnpm": "11.28.5"
   },
   "candidate": {
-    "pluginVersion": "0.4.14-fork.6",
+    "pluginVersion": "0.4.14-fork.10",
     "coreCandidate": {
-      "version": "0.4.0-alpha.2",
-      "commit": "22f5e5ba5fe4990824a6d5101e75d752763d9ac0"
+      "version": "0.4.0-rc.1",
+      "commit": "db46f75ef9f9a46a837cdda0ead8eaf2a75c70cf"
     },
     "mode": "source-web",
-    "status": "Windows source Web compatibility target. Installation is recorded separately."
+    "status": "Candidate testing in isolation; installation and live combination are recorded separately."
   },
   "packagingCandidate": {
     "pluginVersion": "0.4.3-fork.2",
@@ -200,5 +200,27 @@
       "sequential search loses the topic evidence at the barrier",
       "internal pet ID in captured source identity or metadata is rejected"
     ]
+  },
+  "late27Validation": {
+    "coreArtifacts": "9768df1228f36672a46a05c2b2da53fc65a256af",
+    "upstream": "d6fec2d9d46e3881ffdfb4020f5a65d534acde6f",
+    "focusedTests": {
+      "passed": 98,
+      "failed": 0
+    },
+    "mergeIpcTests": {
+      "passed": 3,
+      "failed": 0
+    },
+    "windowsPrivateSettingsTests": {
+      "passed": 5,
+      "failed": 0
+    },
+    "pluginBuild": true,
+    "typecheck": true,
+    "testTypecheck": true,
+    "desktopInstance": false,
+    "formalInstall": false,
+    "fullCombinationAccepted": false
   }
 }

@@ -10,7 +10,8 @@ function fixture({ launchError, fallbackError } = {}) {
   const callbacks = new Map(),
     opened = [],
     launches = [],
-    logs = [];
+    logs = [],
+    picks = [];
   const child = new EventEmitter();
   child.unref = () => {};
   const context = {
@@ -54,8 +55,16 @@ function fixture({ launchError, fallbackError } = {}) {
     openTarget: 'web',
     siteOrigin: 'http://127.0.0.1:1234',
     lastActiveBrowserExe: () => 'C:\\Browser\\chrome.exe',
+    positionPicker: {
+      start: (win) => {
+        picks.push(['start', win]);
+        return true;
+      },
+      choose: (sender, point) => picks.push(['choose', sender, point]),
+      cancel: (sender) => picks.push(['cancel', sender]),
+    },
   });
-  return { sender, child, callbacks, opened, launches, logs };
+  return { sender, child, callbacks, opened, launches, logs, picks };
 }
 
 test('site navigation launches the remembered browser with the existing same-origin authenticated target', () => {
@@ -85,4 +94,19 @@ test('spawn and default-browser errors fall back without logging authenticated U
     assert.equal(JSON.stringify(f.logs).includes('synthetic-secret'), false);
     assert.equal(JSON.stringify(f.logs).includes('http://'), false);
   }
+});
+
+test('position picker IPC coexists with remembered browser navigation', () => {
+  const f = fixture();
+  const point = { x: 0.25, y: 0.75 };
+  f.callbacks.get('pet:pick-position-start')({ sender: f.sender });
+  f.callbacks.get('pet:pick-position-picked')({ sender: f.sender }, point);
+  f.callbacks.get('pet:pick-position-cancel')({ sender: f.sender });
+  f.callbacks.get('pet:open-site')({ sender: f.sender }, { url: 'http://127.0.0.1:1234/' });
+  assert.deepEqual(
+    f.picks.map((entry) => entry[0]),
+    ['start', 'choose', 'cancel'],
+  );
+  assert.equal(f.picks[1][2], point);
+  assert.equal(f.launches.length, 1);
 });
