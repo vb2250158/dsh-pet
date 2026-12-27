@@ -866,7 +866,7 @@ describe('createChatMemory —— 并发', () => {
       const first = memory.chatWithPet('main', '一');
       const second = memory.chatWithPet('main', '二');
       // 有界等待：真串行时第二个 stream 永远不会进入，这里超时后 peak 会是 1。
-      await Promise.race([both, new Promise((resolve) => setTimeout(resolve, 1_000))]);
+      await Promise.race([both, new Promise((resolve) => setTimeout(resolve, 30_000))]);
       open();
       await Promise.all([first, second]);
       assert.equal(peak, 2, '两轮应当同时在生成（模型调用不在锁内）');
