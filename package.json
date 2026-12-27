@@ -1,6 +1,6 @@
 {
   "name": "dsh-pet",
-  "version": "0.4.14-fork.7",
+  "version": "0.4.14-fork.8",
   "description": "Display a draggable animated pet with companion chat, speech bubbles and wallet management.",
   "icon": "dsh-pet/assets/logo.png",
   "keywords": [
@@ -87,6 +87,28 @@
     "@andresaya/edge-tts": "^1.9.1"
   },
   "dsh": {
+    "dataDirsVersion": 2,
+    "dataDirs": [
+      {
+        "id": "dsh-pet-data",
+        "root": "dshHome",
+        "path": "dsh-pet",
+        "env": [
+          "DSH_PET_DATA_DIR"
+        ],
+        "allowOutsideHome": true,
+        "role": "config",
+        "label": {
+          "zh": "桌面宠物配置、记忆与素材",
+          "en": "DSH Pet config, memory & assets"
+        },
+        "exclude": [
+          "logs.txt",
+          "*.tmp*",
+          "voice-cache"
+        ]
+      }
+    ],
     "bundle": {
       "patch": "./dsh-pet/cordis.patch.yml"
     },
