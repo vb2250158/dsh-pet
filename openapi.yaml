@@ -2139,7 +2139,7 @@ paths:
         - **只白名单字段会被保留**：`pets[]` 的 `id`/`name`/`size`/`sizePercent`/`balanceEnabled`/
           `whisperEnabled`/`workStatusEnabled`/`fixedEnabled`/`display`/`position`，以及顶层
           `notificationsEnabled`/`notifyWhenFocused`/`clickSoundEnabled`/`nameTooltipEnabled`/`whisperImageEnabled`/`chatImageEnabled`/
-          `chatAnimationEnabled`/`confineToScreen`/`trayEnabled`/`voiceEnabled`/`voiceName`/`voiceWhisperEnabled`/
+          `chatAnimationEnabled`/`confineToScreen`/`alwaysOnTop`/`trayEnabled`/`voiceEnabled`/`voiceName`/`voiceWhisperEnabled`/
           `voiceTodoEnabled`/`voiceNotifyEnabled`/`physics`/`font`/`whisperModel`/`chatModel`/`chatMemoryRounds`/
           `chatImageLimit`。
           其余字段会沿用磁盘上用户文件里的原值（透传保留），所以设置页保存
@@ -5094,6 +5094,11 @@ components:
             由模型在语境贴合时挑一个当场表演；关掉则纯文字。设置页「全局开关」卡里的「对话动作联动」写的就是它。
         confineToScreen:
           type: boolean
+        alwaysOnTop:
+          type: boolean
+          description: |
+            所有桌面宠物共用。关闭后允许其他应用遮挡宠物。保存请求省略此项时保留旧值，未配置时默认置顶。
+            Applies to all desktop pets. Omit this field to keep the saved value. Pets stay on top by default.
         voiceEnabled:
           type: boolean
           description: |

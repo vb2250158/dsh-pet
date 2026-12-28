@@ -77,8 +77,17 @@ const SETTINGS_CSS = [
   '.dsh-pet-cfg__grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;align-items:end}',
   '.dsh-pet-cfg__grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;align-items:end}',
 
+  // 全局开关按组排列，宽屏每行三列，窄屏按可用空间减少列数。
+  '.dsh-pet-cfg__globalGroups{display:flex;flex-direction:column;gap:14px;min-width:0}',
+  '.dsh-pet-cfg__globalGroup{display:flex;flex-direction:column;gap:8px;min-width:0}',
+  '.dsh-pet-cfg__globalGroupTitle{font-size:11px;line-height:16px;font-weight:500;color:var(--dsw-alias-label-tertiary)}',
+  '.dsh-pet-cfg__globalItems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px;align-items:start}',
+  '.dsh-pet-cfg__globalItem{min-width:0}',
+
   '@container (max-width:600px){.dsh-pet-cfg__grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}',
-  '@container (max-width:400px){.dsh-pet-cfg__grid2,.dsh-pet-cfg__grid3,.dsh-pet-cfg__grid4{grid-template-columns:minmax(0,1fr)}}',
+  // 主题开关比勾选框更宽，中等宽度下给多语言标签留出完整单词的空间。
+  '@container (max-width:560px){.dsh-pet-cfg__globalItems{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+  '@container (max-width:400px){.dsh-pet-cfg__grid2,.dsh-pet-cfg__grid3,.dsh-pet-cfg__grid4,.dsh-pet-cfg__globalItems{grid-template-columns:minmax(0,1fr)}}',
 
   '.dsh-pet-cfg__field{display:flex;flex-direction:column;gap:4px;min-width:0}',
   '.dsh-pet-cfg__flabel{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--dsw-alias-label-secondary)}',

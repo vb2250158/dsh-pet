@@ -3,8 +3,8 @@
   "support": "Current maintained Windows source Web and Pet helper only",
   "core": {
     "version": "0.4.0-rc.1",
-    "commit": "db46f75ef9f9a46a837cdda0ead8eaf2a75c70cf",
-    "source": "Maintained Windows source target; code artifacts match 9768df1228f36672a46a05c2b2da53fc65a256af"
+    "commit": "86678c1ad6e1c46c80a82f8961b5d3229784d234",
+    "source": "Maintained Windows source Web candidate"
   },
   "runtime": {
     "os": "Windows",
@@ -14,13 +14,14 @@
     "pnpm": "11.28.5"
   },
   "candidate": {
-    "pluginVersion": "0.4.14-fork.10",
+    "pluginVersion": "0.4.14-fork.11",
     "coreCandidate": {
       "version": "0.4.0-rc.1",
-      "commit": "db46f75ef9f9a46a837cdda0ead8eaf2a75c70cf"
+      "commit": "86678c1ad6e1c46c80a82f8961b5d3229784d234"
     },
     "mode": "source-web",
-    "status": "Candidate testing in isolation; installation and live combination are recorded separately."
+    "status": "Candidate testing in isolation; installation and live combination are recorded separately.",
+    "upstreamCommit": "e80878acfd76699e8af06a20b78b19236d18ef6c"
   },
   "packagingCandidate": {
     "pluginVersion": "0.4.3-fork.2",

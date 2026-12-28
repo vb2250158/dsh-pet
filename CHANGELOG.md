@@ -1,3 +1,10 @@
+## 0.4.14-fork.11 (2026-12-29)
+
+- 新增全局窗口置顶开关，默认开启。关闭后，Windows 在显示、恢复、唤醒和解锁时也会保留普通窗口层级。
+- 全局开关按通知、交互和桌面窗口分组，精简八种语言的提示，保留每只宠物的请求记录上限说明。
+- Pets stay on top by default. Turning this off also applies when Windows shows or restores pets, wakes up or unlocks.
+- Settings group the switches by purpose and shorten hints in eight languages. The per-pet request limit remains available.
+
 ## 0.4.14-fork.10 (2026-12-27)
 
 - 合入桌宠移动、位置选择和 G 快捷键，并收紧 Windows 独立模式配置文件权限；保留本地聊天入口与桌宠外观。

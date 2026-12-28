@@ -28,6 +28,7 @@ const POINTER_POLL_MS = 60;
  * @param deps.openTarget - 菜单首项的去向（desktop 唤起应用 / standalone 本机设置页 / web 站点）。
  * @param deps.platform - 托盘与置顶的平台差异（tray-platform.js 的判定）。
  * @param deps.shouldReassertTopmost - 看门狗的纯判定。
+ * @param deps.alwaysOnTopEnabled - 全局窗口置顶开关；每次重建重新读取。
  * @param deps.topmostLevel - 平台对应的置顶层级。
  * @param deps.taskbarWatchdogEnabled - 任务栏看门狗总开关（main.js 按 DSH_PET_TASKBAR_WATCHDOG 传入）。
  */
@@ -42,6 +43,7 @@ function createWindows({
   openTarget,
   platform,
   shouldReassertTopmost,
+  alwaysOnTopEnabled,
   topmostLevel,
   taskbarWatchdogEnabled,
 }) {
@@ -218,7 +220,7 @@ function createWindows({
     reassertTaskbar(win);
     setTimeout(() => reassertTaskbar(win), 0);
     // 显示、唤醒及显示器恢复后重新落入置顶带；不轮询，也不激活窗口。
-    if (process.platform === 'win32' && win && !win.isDestroyed() && win.isVisible()) {
+    if (process.platform === 'win32' && alwaysOnTopEnabled() && win && !win.isDestroyed() && win.isVisible()) {
       win.setAlwaysOnTop(true, topmostLevel(process.platform));
     }
   }
@@ -289,8 +291,8 @@ function createWindows({
     return () => clearInterval(topmostTimer);
   }
 
-  /** 建窗口时的固定参数（与渲染端约定的透明置顶小窗）。 */
-  function windowOptions(size, area) {
+  /** 建窗口时的固定参数（与渲染端约定的透明小窗，是否置顶由全局开关决定）。 */
+  function windowOptions(size, area, alwaysOnTop) {
     return {
       ...size,
       x: area.x, // 初始左上角；renderer 首帧按配置角落/位置校正
@@ -301,7 +303,7 @@ function createWindows({
       enableLargerThanScreen: true,
       transparent: true,
       frame: false,
-      alwaysOnTop: true,
+      alwaysOnTop,
       skipTaskbar: true,
       // 任务栏按钮万一还是冒出来（唤醒后重建），至少显示宠物图标而不是 Electron 默认原子图
       icon: path.join(helperDir, '..', '..', 'assets', 'logo.png'),
@@ -321,10 +323,12 @@ function createWindows({
   }
 
   /** 一只宠物一个窗口；返回窗口，泵与清理都在这里装好。 */
-  function createPetWindow(pet, geo, scale) {
-    const win = new BrowserWindow(windowOptions(petWindowSize(pet.size * scale), geo.hull));
-    win.setAlwaysOnTop(true, topmostLevel(process.platform));
-    win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  function createPetWindow(pet, geo, scale, alwaysOnTop) {
+    const win = new BrowserWindow(windowOptions(petWindowSize(pet.size * scale), geo.hull, alwaysOnTop));
+    if (alwaysOnTop) {
+      win.setAlwaysOnTop(true, topmostLevel(process.platform));
+      win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    }
     // 被遮挡的窗口默认暂停渲染，表现成「消失」；关掉后台节流让它持续渲染
     win.webContents.setBackgroundThrottling(false);
     // 屏蔽 Electron 默认右键菜单：右键菜单由渲染端统一自绘，绝无双菜单
@@ -335,7 +339,7 @@ function createWindows({
     const resyncShape = () => syncWindowShape(win, { reset: true });
     const resyncAndTopmost = () => {
       resyncShape();
-      reassertLinuxTopmost(win);
+      if (alwaysOnTop) reassertLinuxTopmost(win);
     };
     win.on('show', () => {
       keepOffTaskbar(win);
@@ -362,7 +366,7 @@ function createWindows({
       }, 400);
     });
     const stopPointerFallback = startPointerFallback(win);
-    const stopTopmostWatchdog = startTopmostWatchdog(win);
+    const stopTopmostWatchdog = alwaysOnTop ? startTopmostWatchdog(win) : () => {};
     win.on('closed', () => {
       stopPointerFallback();
       stopTopmostWatchdog();
@@ -416,7 +420,8 @@ function createWindows({
   function createPetWindows() {
     const geo = deskGeometry();
     const scale = dpi.petScale();
-    for (const pet of petsFromEnv()) windows.set(pet.id, createPetWindow(pet, geo, scale));
+    const alwaysOnTop = alwaysOnTopEnabled();
+    for (const pet of petsFromEnv()) windows.set(pet.id, createPetWindow(pet, geo, scale, alwaysOnTop));
     startTaskbarWatchdog();
   }
 

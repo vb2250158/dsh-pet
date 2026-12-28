@@ -11,6 +11,8 @@ import type { jsx } from 'react/jsx-runtime';
 /** 设置页的运行时依赖；各子组件按需只取自己用到的几个。 */
 export interface SettingsRuntime {
   h: typeof jsx;
+  /** 宿主提供的主题开关。未加载原语时沿用既有设置控件。 */
+  Switch?: typeof import('@deepseek-ai/dsh-client-ui-primitives').Switch;
   useState: <T>(init: T) => [T, Dispatch<SetStateAction<T>>];
   // 用 React 命名空间类型而非 typeof：type-only import 的 hook 无法进入声明导出（TS4078）
   useEffect: (effect: ReactNS.EffectCallback, deps?: ReactNS.DependencyList) => void;

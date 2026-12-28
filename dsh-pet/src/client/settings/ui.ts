@@ -107,11 +107,11 @@ export interface SettingsUiKit {
 /**
  * 造设置页的共用小件。
  *
- * @param rt - 只用到节点工厂 `h` 与翻译 `t`。
+ * @param rt - 节点工厂、翻译函数与可选的宿主开关。
  * @returns 各卡片共享的小件集合。
  */
-export function makeUiKit(rt: Pick<SettingsRuntime, 'h' | 't'>): SettingsUiKit {
-  const { h, t } = rt;
+export function makeUiKit(rt: Pick<SettingsRuntime, 'h' | 't' | 'Switch'>): SettingsUiKit {
+  const { h, t, Switch } = rt;
 
   /**
    * 悬浮说明的展开属性。
@@ -163,13 +163,15 @@ export function makeUiKit(rt: Pick<SettingsRuntime, 'h' | 't'>): SettingsUiKit {
           h('label', {
             key: 'l',
             children: [
-              h('input', {
-                key: 'i',
-                type: 'checkbox',
-                checked: value,
-                disabled,
-                onChange: (e: ChangeEvent<HTMLInputElement>) => onToggle(e.target.checked),
-              }),
+              Switch
+                ? h(Switch, { key: 'i', label: t(label), checked: value, disabled, onChange: onToggle })
+                : h('input', {
+                    key: 'i',
+                    type: 'checkbox',
+                    checked: value,
+                    disabled,
+                    onChange: (e: ChangeEvent<HTMLInputElement>) => onToggle(e.target.checked),
+                  }),
               h('span', { key: 't', children: t(label) }),
             ],
           }),
