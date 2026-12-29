@@ -14,14 +14,14 @@
     "pnpm": "11.28.5"
   },
   "candidate": {
-    "pluginVersion": "0.4.14-fork.11",
+    "pluginVersion": "0.4.14-fork.12",
     "coreCandidate": {
       "version": "0.4.0-rc.1",
       "commit": "86678c1ad6e1c46c80a82f8961b5d3229784d234"
     },
     "mode": "source-web",
     "status": "Candidate testing in isolation; installation and live combination are recorded separately.",
-    "upstreamCommit": "e80878acfd76699e8af06a20b78b19236d18ef6c"
+    "upstreamCommit": "fa90689bddb238ebfa7009e5296f0045545a9a70"
   },
   "packagingCandidate": {
     "pluginVersion": "0.4.3-fork.2",

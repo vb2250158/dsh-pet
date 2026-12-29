@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const { createWindows } = require('../../runtime/electron-helper/main/windows.js');
 const topmost = require('../../runtime/electron-helper/topmost-watchdog.js');
 
-test('Windows visible show/restore/resume repair native demotion; hidden, destroyed and timer paths leave z-order alone', () => {
+test('Windows repairs topmost on show/restore/resume even with a taskbar button and never repins on timer ticks', () => {
   const intervals: Array<() => void> = [];
   const timeouts: Array<() => void> = [];
   const originalInterval = globalThis.setInterval;
@@ -37,7 +37,9 @@ test('Windows visible show/restore/resume repair native demotion; hidden, destro
     }
     setVisibleOnAllWorkspaces() {}
     setIgnoreMouseEvents() {}
-    setSkipTaskbar() {}
+    setSkipTaskbar() {
+      assert.fail('the capture window must stay in the taskbar');
+    }
     getBounds() {
       return { x: 0, y: 0, width: 100, height: 100 };
     }
@@ -75,6 +77,8 @@ test('Windows visible show/restore/resume repair native demotion; hidden, destro
       helperDir: '/synthetic',
       platform: {},
       ...topmost,
+      alwaysOnTopEnabled: () => true,
+      showInTaskbarEnabled: () => true,
       taskbarWatchdogEnabled: true,
     });
     owner.create();

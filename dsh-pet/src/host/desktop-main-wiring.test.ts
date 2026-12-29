@@ -20,7 +20,7 @@ type StubWin = {
   loaded?: { file: string };
   visible: boolean;
   options?: Record<string, unknown>;
-  calls: { top: unknown[]; ignore: unknown[]; workspaces: unknown[] };
+  calls: { top: unknown[]; ignore: unknown[]; workspaces: unknown[]; taskbar: unknown[] };
   emit: (e: string) => void;
 };
 
@@ -36,7 +36,12 @@ function createFakeElectron(
   const makeWindow = (options?: Record<string, unknown>): unknown => {
     lifecycle?.push('window');
     const listeners = new Map<string, Array<() => void>>();
-    const calls = { top: [] as unknown[], ignore: [] as unknown[], workspaces: [] as unknown[] };
+    const calls = {
+      top: [] as unknown[],
+      ignore: [] as unknown[],
+      workspaces: [] as unknown[],
+      taskbar: [] as unknown[],
+    };
     const win = {
       id: created.length + 1,
       visible: false,
@@ -49,6 +54,7 @@ function createFakeElectron(
       setVisibleOnAllWorkspaces: (visible: boolean, visibleOptions?: unknown) =>
         calls.workspaces.push({ visible, options: visibleOptions }),
       setIgnoreMouseEvents: (ignore: boolean, opts?: unknown) => calls.ignore.push({ ignore, opts }),
+      setSkipTaskbar: (flag: boolean) => calls.taskbar.push(flag),
       loadFile: async (file: string) => {
         record.loaded = { file };
       },
@@ -154,6 +160,7 @@ test('给定一只宠物：主进程会建窗，并加载存在的 index.html', 
   process.env.DSH_PET_ELECTRON_PATH = process.execPath;
   process.env.DSH_PET_FORCE_DSF = '0';
   delete process.env.DSH_PET_ALWAYS_ON_TOP;
+  delete process.env.DSH_PET_SHOW_IN_TASKBAR;
   delete process.env.DSH_PET_BRIDGE;
   delete process.env.DSH_PET_APP_MODE;
 
@@ -184,6 +191,7 @@ test('给定一只宠物：主进程会建窗，并加载存在的 index.html', 
   assert.match(loaded.file, /index\.html$/, '加载的必须是渲染端页面');
   assert.ok(existsSync(loaded.file), '页面文件必须真实存在');
   assert.equal(created[0]?.options?.alwaysOnTop, true, '未设置全局开关时必须保持默认置顶');
+  assert.equal(created[0]?.options?.skipTaskbar, true, '未设置显示任务栏时必须保持默认隐藏任务栏按钮');
 });
 
 test('全局关闭窗口置顶：构造为普通窗口，show/blur/restore 不重申且不启动置顶看门狗', async () => {
@@ -213,6 +221,7 @@ test('全局关闭窗口置顶：构造为普通窗口，show/blur/restore 不�
     DSH_PET_FORCE_DSF: '0',
     DSH_PET_TASKBAR_WATCHDOG: '0',
   });
+  delete process.env.DSH_PET_SHOW_IN_TASKBAR;
   delete process.env.DSH_PET_BRIDGE;
   delete process.env.DSH_PET_APP_MODE;
   delete process.env.DSH_PET_HOST_PID;
@@ -224,6 +233,7 @@ test('全局关闭窗口置顶：构造为普通窗口，show/blur/restore 不�
     const win = created[0];
     assert.ok(win, '应建出一个桌面宠物窗口');
     assert.equal(win.options?.alwaysOnTop, false, '关闭置顶时构造参数必须为 false');
+    assert.equal(win.options?.skipTaskbar, true, '未开启显示任务栏时构造参数必须隐藏任务栏按钮');
     assert.deepEqual(win.calls.top, [], '建窗后不得调用 setAlwaysOnTop(true)');
     assert.deepEqual(win.calls.workspaces, [], '非置顶窗口不得设置全工作区/全屏可见');
     win.visible = true;
@@ -237,6 +247,56 @@ test('全局关闭窗口置顶：构造为普通窗口，show/blur/restore 不�
     }
     assert.deepEqual(win.calls.top, [], '显示、失焦、恢复、唤醒与解锁都不得重新置顶');
     assert.equal(intervals.includes(1000), false, '关闭置顶后不启动置顶看门狗');
+  } finally {
+    loader._load = originalLoad;
+    globalThis.setInterval = originalSetInterval;
+    process.env = originalEnv;
+    Object.keys(require.cache).forEach((key) => key.startsWith(helperDir) && delete require.cache[key]);
+  }
+});
+
+test('全局显示任务栏：构造为 skipTaskbar false，show 不隐藏且不启动任务栏看门狗', async () => {
+  const created: StubWin[] = [];
+  const intervals: Array<number | undefined> = [];
+  const helperDir = fileURLToPath(new URL('../../runtime/electron-helper/', import.meta.url));
+  const loader = Module as unknown as { _load: (...args: unknown[]) => unknown };
+  const originalLoad = loader._load;
+  const originalSetInterval = globalThis.setInterval;
+  const originalEnv = { ...process.env };
+  globalThis.setInterval = ((_fn: () => void, ms?: number) => {
+    intervals.push(ms);
+    return 0;
+  }) as unknown as typeof setInterval;
+  loader._load = function patched(request: unknown, ...rest: unknown[]) {
+    if (request === 'electron') return createFakeElectron(created);
+    const service = fakeDesktopService(request);
+    if (service) return service;
+    if (request === '../x11-pointer.js') return createFakeX11Pointer();
+    return originalLoad.call(this, request, ...rest);
+  };
+  Object.assign(process.env, {
+    DSH_PET_PETS: JSON.stringify([{ id: 'main', size: 462 }]),
+    DSH_PET_ALWAYS_ON_TOP: '0',
+    DSH_PET_TASKBAR_WATCHDOG: '1',
+    DSH_PET_SHOW_IN_TASKBAR: '1',
+  });
+  delete process.env.DSH_PET_BRIDGE;
+  delete process.env.DSH_PET_APP_MODE;
+  delete process.env.DSH_PET_HOST_PID;
+  Object.keys(require.cache).forEach((key) => key.startsWith(helperDir) && delete require.cache[key]);
+
+  try {
+    require(helperDir + 'main.js');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const win = created[0];
+    assert.ok(win, '应建出一个桌面宠物窗口');
+    assert.equal(win.options?.skipTaskbar, false, '开启后构造参数必须保留任务栏按钮');
+    win.visible = true;
+    win.emit('show');
+    win.emit('restore');
+    assert.deepEqual(win.calls.top, [], '任务栏显示不应使普通窗口置顶');
+    assert.deepEqual(win.calls.taskbar, [], '显示流程不得隐藏任务栏按钮');
+    assert.equal(intervals.includes(3000), false, '开启显示任务栏后不启动任务栏看门狗');
   } finally {
     loader._load = originalLoad;
     globalThis.setInterval = originalSetInterval;
@@ -259,6 +319,7 @@ test('macOS 在首次建窗前关闭 AppKit 自动跨屏布局，其他平台不
   process.env.DSH_PET_PETS = JSON.stringify([{ id: 'main', size: 462 }]);
   process.env.DSH_PET_FORCE_DSF = '0';
   delete process.env.DSH_PET_ALWAYS_ON_TOP;
+  delete process.env.DSH_PET_SHOW_IN_TASKBAR;
   delete process.env.DSH_PET_BRIDGE;
   delete process.env.DSH_PET_APP_MODE;
   try {
@@ -314,6 +375,7 @@ test('Linux XWayland 窗口接线：裁剪 ShapeInput、重置补刷与静态去
   Object.keys(require.cache).forEach((k) => k.startsWith(helperDir) && delete require.cache[k]);
   Object.assign(process.env, { DSH_PET_PETS: JSON.stringify([{ id: 'main', size: 462 }]), DSH_PET_FORCE_DSF: '0' });
   delete process.env.DSH_PET_ALWAYS_ON_TOP;
+  delete process.env.DSH_PET_SHOW_IN_TASKBAR;
 
   try {
     require(helperDir + '/main.js');

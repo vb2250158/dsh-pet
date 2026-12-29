@@ -1,3 +1,10 @@
+## 0.4.14-fork.12 (2026-12-29)
+
+- 新增任务栏显示开关，方便 Windows 10 录屏。显示任务栏时，恢复窗口和唤醒电脑仍保留原置顶选择。
+- 修复关闭置顶时首次显示的白块，明确托盘设置的重启提示。桌宠首次通信前会检查本机回调，回调不可达时直连原宿主。
+- Pets can now appear in the taskbar for Windows 10 capture. Restoring a window or waking Windows preserves the selected stacking order.
+- Fixed the white rectangle on first show with “Always on top” off and clarified the tray restart hint. The helper checks the local callback before the first request and contacts the same host directly if the callback is unreachable.
+
 ## 0.4.14-fork.11 (2026-12-29)
 
 - 新增全局窗口置顶开关，默认开启。关闭后，Windows 在显示、恢复、唤醒和解锁时也会保留普通窗口层级。

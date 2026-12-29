@@ -31,6 +31,7 @@ const POINTER_POLL_MS = 60;
  * @param deps.alwaysOnTopEnabled - 全局窗口置顶开关；每次重建重新读取。
  * @param deps.topmostLevel - 平台对应的置顶层级。
  * @param deps.taskbarWatchdogEnabled - 任务栏看门狗总开关（main.js 按 DSH_PET_TASKBAR_WATCHDOG 传入）。
+ * @param deps.showInTaskbarEnabled - 全局「显示任务栏」开关；开启时不隐藏任务栏按钮，也不启动任务栏看门狗。
  */
 function createWindows({
   BrowserWindow,
@@ -46,6 +47,7 @@ function createWindows({
   alwaysOnTopEnabled,
   topmostLevel,
   taskbarWatchdogEnabled,
+  showInTaskbarEnabled,
 }) {
   /** 窗口表：petId -> BrowserWindow */
   const windows = new Map();
@@ -185,7 +187,7 @@ function createWindows({
 
   /** 单次重申（幂等）：show 的异步重建路径与看门狗共用。 */
   function reassertTaskbar(win) {
-    if (!win || win.isDestroyed()) return;
+    if (!win || win.isDestroyed() || showInTaskbarEnabled()) return;
     win.setSkipTaskbar(true);
   }
 
@@ -210,7 +212,8 @@ function createWindows({
    * show/ready-to-show 早于 X11 窗口真正映射，映射前发的 EWMH 消息会被 KWin 在 map 时覆盖，
    * 所以首次之后 0ms（让出当前 tick）与 100ms（等窗口管理器接管）各补一次。
    */
-  function keepOffTaskbar(win) {
+  function hideTaskbarButton(win) {
+    if (showInTaskbarEnabled()) return;
     if (process.platform === 'linux') {
       reassertTaskbarX11(win);
       setTimeout(() => reassertTaskbarX11(win), 0);
@@ -219,7 +222,11 @@ function createWindows({
     }
     reassertTaskbar(win);
     setTimeout(() => reassertTaskbar(win), 0);
-    // 显示、唤醒及显示器恢复后重新落入置顶带；不轮询，也不激活窗口。
+  }
+
+  /** 显示、唤醒及显示器恢复时分别恢复任务栏和置顶偏好，录屏所需的任务栏按钮不改变窗口层级。 */
+  function keepOffTaskbar(win) {
+    hideTaskbarButton(win);
     if (process.platform === 'win32' && alwaysOnTopEnabled() && win && !win.isDestroyed() && win.isVisible()) {
       win.setAlwaysOnTop(true, topmostLevel(process.platform));
     }
@@ -230,7 +237,12 @@ function createWindows({
 
   /** 启动任务栏看门狗：仅 Windows 且总开关开启；重复调用无副作用。 */
   function startTaskbarWatchdog() {
-    if (taskbarWatchdogTimer || !shouldRunTaskbarWatchdog(process.platform, taskbarWatchdogEnabled)) return;
+    if (
+      taskbarWatchdogTimer ||
+      showInTaskbarEnabled() ||
+      !shouldRunTaskbarWatchdog(process.platform, taskbarWatchdogEnabled)
+    )
+      return;
     taskbarWatchdogTimer = setInterval(() => {
       for (const win of windows.values()) reassertTaskbar(win);
     }, TASKBAR_WATCHDOG_TICK_MS);
@@ -292,7 +304,7 @@ function createWindows({
   }
 
   /** 建窗口时的固定参数（与渲染端约定的透明小窗，是否置顶由全局开关决定）。 */
-  function windowOptions(size, area, alwaysOnTop) {
+  function windowOptions(size, area, alwaysOnTop, showInTaskbar) {
     return {
       ...size,
       x: area.x, // 初始左上角；renderer 首帧按配置角落/位置校正
@@ -304,7 +316,7 @@ function createWindows({
       transparent: true,
       frame: false,
       alwaysOnTop,
-      skipTaskbar: true,
+      skipTaskbar: !showInTaskbar,
       // 任务栏按钮万一还是冒出来（唤醒后重建），至少显示宠物图标而不是 Electron 默认原子图
       icon: path.join(helperDir, '..', '..', 'assets', 'logo.png'),
       resizable: false,
@@ -323,8 +335,8 @@ function createWindows({
   }
 
   /** 一只宠物一个窗口；返回窗口，泵与清理都在这里装好。 */
-  function createPetWindow(pet, geo, scale, alwaysOnTop) {
-    const win = new BrowserWindow(windowOptions(petWindowSize(pet.size * scale), geo.hull, alwaysOnTop));
+  function createPetWindow(pet, geo, scale, alwaysOnTop, showInTaskbar) {
+    const win = new BrowserWindow(windowOptions(petWindowSize(pet.size * scale), geo.hull, alwaysOnTop, showInTaskbar));
     if (alwaysOnTop) {
       win.setAlwaysOnTop(true, topmostLevel(process.platform));
       win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
@@ -336,6 +348,20 @@ function createWindows({
     // 页面级缩放与渲染端 CONFIG.scale 同源；show:false 的窗口 zoomFactor 不生效，须加载后设置
     win.webContents.on('did-finish-load', () => win.webContents.setZoomFactor(scale));
     setWindowIgnore(win, true);
+    /**
+     * Windows 10 的非置顶透明分层窗首次显示会被合成成一整块白色，直到一次分层属性变化迫使 DWM 重合成。
+     * 走穿透的唯一出口翻转再恢复，最终状态不变；默认置顶与其它平台不做这次额外切换。
+     */
+    const refreshWindowsLayeredWindow = () => {
+      if (process.platform !== 'win32' || alwaysOnTop || win.isDestroyed()) return;
+      const ignoring = windowIgnore.get(win.id) !== false;
+      setWindowIgnore(win, !ignoring);
+      setWindowIgnore(win, ignoring);
+    };
+    const showPetWindow = () => {
+      win.showInactive();
+      refreshWindowsLayeredWindow();
+    };
     const resyncShape = () => syncWindowShape(win, { reset: true });
     const resyncAndTopmost = () => {
       resyncShape();
@@ -357,12 +383,12 @@ function createWindows({
     }
     win.once('ready-to-show', () => {
       keepOffTaskbar(win);
-      win.showInactive();
+      showPetWindow();
     });
     // 兜底显示：paintWhenInitiallyHidden:false 时可能不产出首帧，ready-to-show 永不触发
     win.webContents.once('did-finish-load', () => {
       setTimeout(() => {
-        if (!win.isDestroyed() && !win.isVisible()) win.showInactive();
+        if (!win.isDestroyed() && !win.isVisible()) showPetWindow();
       }, 400);
     });
     const stopPointerFallback = startPointerFallback(win);
@@ -421,7 +447,8 @@ function createWindows({
     const geo = deskGeometry();
     const scale = dpi.petScale();
     const alwaysOnTop = alwaysOnTopEnabled();
-    for (const pet of petsFromEnv()) windows.set(pet.id, createPetWindow(pet, geo, scale, alwaysOnTop));
+    const showInTaskbar = showInTaskbarEnabled();
+    for (const pet of petsFromEnv()) windows.set(pet.id, createPetWindow(pet, geo, scale, alwaysOnTop, showInTaskbar));
     startTaskbarWatchdog();
   }
 
