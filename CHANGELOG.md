@@ -1,3 +1,8 @@
+## 0.4.14-fork.13 (2026-12-29)
+
+- 在两份插件清单及根锁文件中增加 DSH 0.4.1-alpha.1 和 Cordis 4.3.1-alpha.1 的精确依赖范围，保留原版本声明。桌宠运行代码不变。
+- Added exact DSH 0.4.1-alpha.1 and Cordis 4.3.1-alpha.1 peers to both manifests and the root lockfile. Existing ranges and runtime code are unchanged.
+
 ## 0.4.14-fork.12 (2026-12-29)
 
 - 新增任务栏显示开关，方便 Windows 10 录屏。显示任务栏时，恢复窗口和唤醒电脑仍保留原置顶选择。
