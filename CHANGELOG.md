@@ -1,3 +1,9 @@
+## 0.4.15-fork.1 (2026-12-31)
+
+桌宠设置新增「动画素材」操作。手动检查时，若发现缺失的动画，宿主会从 npm 官方源下载对应上游版本的完整包，仅将缺失的 WebM 文件写入用户动画目录。已有文件保留，素材齐全时无需联网。Git 安装包仍包含动画。后台任务结束后，桌宠重新检查会话状态，确认空闲再发出完成通知。
+
+Use the animation card in Pet settings to check for missing assets. If any are missing, the host downloads the matching upstream package from registry.npmjs.org and adds only missing WebM files to the user animation directory. Existing files stay in place. A complete set needs no network request. The Git package still includes animations. When a background job settles, Pet checks for remaining activity before sending its completion notification.
+
 ## 0.4.14-fork.13 (2026-12-29)
 
 - 在两份插件清单及根锁文件中增加 DSH 0.4.1-alpha.1 和 Cordis 4.3.1-alpha.1 的精确依赖范围，保留原版本声明。桌宠运行代码不变。

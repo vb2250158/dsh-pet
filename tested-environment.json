@@ -14,14 +14,15 @@
     "pnpm": "11.28.5"
   },
   "candidate": {
-    "pluginVersion": "0.4.14-fork.13",
+    "pluginVersion": "0.4.15-fork.1",
     "coreCandidate": {
       "version": "0.4.1-alpha.1",
-      "upstreamCommit": "c66d0951286d8351e85186dc50d660ae2703ba4c"
+      "upstreamCommit": "c66d0951286d8351e85186dc50d660ae2703ba4c",
+      "commit": "5359b0dc0e69e40045fd3f43daa0a056aa2d2ded"
     },
     "mode": "source-web",
-    "status": "Manifest compatibility checked. Source Web installation and live acceptance are tracked separately.",
-    "upstreamCommit": "fa90689bddb238ebfa7009e5296f0045545a9a70"
+    "status": "Source candidate. Combined Web and native helper acceptance are tracked separately.",
+    "upstreamCommit": "a02a498ca4384c5f71c5aac7039b62c5222c1b8e"
   },
   "packagingCandidate": {
     "pluginVersion": "0.4.3-fork.2",

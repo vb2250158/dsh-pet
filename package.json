@@ -1,6 +1,6 @@
 {
   "name": "dsh-pet",
-  "version": "0.4.14-fork.13",
+  "version": "0.4.15-fork.1",
   "description": "Display a draggable animated pet with companion chat, speech bubbles and wallet management.",
   "icon": "dsh-pet/assets/logo.png",
   "keywords": [
@@ -44,6 +44,7 @@
   "files": [
     "dsh-pet/lib",
     "dsh-pet/src",
+    "dsh-pet/package.json",
     "dsh-pet/assets/webm",
     "dsh-pet/runtime/electron-helper",
     "dsh-pet/assets/fonts",
@@ -84,7 +85,8 @@
     "@anthropic-ai/sdk": "0.135.0",
     "openai": "7.39.0",
     "zod": "4.6.7",
-    "@andresaya/edge-tts": "^1.9.1"
+    "@andresaya/edge-tts": "^1.9.1",
+    "tar": "7.5.22"
   },
   "dsh": {
     "dataDirsVersion": 2,

@@ -119,6 +119,7 @@ New requests carry an optional `id` for concurrent turn association. Existing re
 | `GET /dsh-pet-7340/logo?root=`           | 宠物头像：缺省回插件 logo（`assets/logo.png`）；带 `root=<素材根>` 时回该 pet pack 上传的头像，没有就回默认                              |
 | `GET /dsh-pet-7340/character?root=`      | **角色参考图**：按素材根回一张官方设定图（png / jpg / webp / gif），第三方自建生图时对齐角色用；**不代调生图模型**，出图与计费都在调用方 |
 | `POST /dsh-pet-7340/pet-avatar?root=`    | **上传头像**：`{ base64 }`，覆盖写 `pet/<素材根>-avatar.<ext>`；`root=main`（内置）被拒                                                  |
+| `POST /dsh-pet-7340/anim-download` | **补齐缺失动画**：已齐全不下载，只补缺失且不覆盖已有同名文件 |
 
 ## 八、工作状态（外部写入）
 

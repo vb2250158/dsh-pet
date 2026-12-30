@@ -1,3 +1,9 @@
+## 0.4.15-fork.1 (2026-12-31)
+
+桌宠设置新增「动画素材」操作。手动检查时，若发现缺失的动画，宿主会从 npm 官方源下载对应上游版本的完整包，仅将缺失的 WebM 文件写入用户动画目录。已有文件保留，素材齐全时无需联网。Git 安装包仍包含动画。后台任务结束后，桌宠重新检查会话状态，确认空闲再发出完成通知。
+
+Use the animation card in Pet settings to check for missing assets. If any are missing, the host downloads the matching upstream package from registry.npmjs.org and adds only missing WebM files to the user animation directory. Existing files stay in place. A complete set needs no network request. The Git package still includes animations. When a background job settles, Pet checks for remaining activity before sending its completion notification.
+
 `0.4.9-fork.4` 合入上游两项 PowerContext 更新：并行检索主题与原子记忆，按层拼接并共用3072字节证据预算；一层失败时保留另一层。新素材只写 scope、轮次来源和问答，避免内部宠物 ID 被抽取成称呼；既有服务端记忆不回溯修改。保留本地持久请求、取消、独立 scope、注册释放及前台浏览器功能。正式仍为 `0.4.5-fork.12`，实际 GUI 与新固定 Git 组合待维护拥有者验收。
 
 `0.4.9-fork.4` integrates two upstream PowerContext changes: parallel topic and atomic recall under one 3072-byte evidence budget, with independent partial failure. New captured content omits internal pet IDs while retaining per-scope turn identity; existing server memories are unchanged. Maintained durable requests, cancellation, registration ownership and foreground-browser behavior remain. Formal Pet remains `0.4.5-fork.12`; actual GUI and immutable-Git combination acceptance are pending.
